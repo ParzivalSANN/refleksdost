@@ -1,0 +1,9 @@
+{
+  "ad": "Örnek paket – kendi mimlerini buraya ekle",
+  "items": [
+    { "id": "ornek_1", "durum": "beyin_yandi_anlamadi", "tip": "metin", "emoji": "🧩", "metin": "Bu paragraf bir bulmaca. Parça parça çöz." },
+    { "id": "ornek_2", "durum": "uyukluyor_sikildi", "tip": "metin", "emoji": "🎵", "metin": "Sevdiğin bir şarkının nakaratını mırıldan, sonra kaldığın yerden devam." },
+    { "id": "ornek_3", "durum": "panik_odak_kaybi", "tip": "metin", "emoji": "🧯", "metin": "Yangın yok. Sadece çok sekme var." },
+    { "id": "ornek_4", "durum": "harika_gidiyor_tebrik", "tip": "metin", "emoji": "🥇", "metin": "Bitti! Kendine bir çay ısmarla." }
+  ]
+}

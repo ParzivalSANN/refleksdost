@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TÜİK Enflasyon Metodolojisi Raporu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f8fafc;
+      color: #1e293b;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.8;
+    }
+
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 48px 24px;
+      border-bottom: 4px solid #dc2626;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      background: #dc2626;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 34px;
+      line-height: 1.25;
+    }
+
+    .meta {
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    main {
+      padding: 40px 24px 96px;
+    }
+
+    h2 {
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+      font-size: 22px;
+      margin-top: 40px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    p {
+      margin: 0 0 18px;
+      font-size: 18px;
+      text-align: justify;
+    }
+
+    .formula {
+      font-family: "Courier New", monospace;
+      background: #e2e8f0;
+      padding: 14px 18px;
+      border-left: 4px solid #334155;
+      border-radius: 6px;
+      margin: 22px 0;
+      font-size: 15px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px;
+      font-family: system-ui, sans-serif;
+      font-size: 13px;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="badge">Teknik Metodoloji Dokümanı</div>
+      <h1>TÜİK Enflasyon Metodolojisi Raporu</h1>
+      <div class="meta">
+        Tüketici Fiyat Endeksi (TÜFE) Zincirleme Laspeyres Hesaplama Esasları, Sepet Ağırlıklandırma ve Kalite Düzeltme Rehberi
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>1. Giriş ve Kavramsal Çerçeve</h2>
+    <p>1. Tüketici Fiyat Endeksi (TÜFE), hanehalklarının tüketim harcamalarına konu olan mal ve hizmet sepetinin zaman içindeki saf fiyat değişimini ölçmek üzere tasarlanmış temel makroekonomik göstergedir. Endeks hesaplamalarının birincil amacı, kalite, miktar veya tüketim kalıbı değişimlerinden arındırılmış salt parasal fiyat hareketlerini istatistiksel tutarlılıkla izlemektir.</p>
+    <p>2. Uluslararası karşılaştırılabilirliği sağlamak amacıyla Türkiye İstatistik Kurumu (TÜİK), Avrupa Birliği İstatistik Ofisi (Eurostat) tarafından yayımlanan Uyumlaştırılmış Tüketici Fiyatları Endeksi (HICP) el kitaplarını ve Birleşmiş Milletler Bireysel Tüketimin Amaca Göre Sınıflandırılması (COICOP) standartlarını referans almaktadır.</p>
+    <p>3. Enflasyon ölçümünde kapsam, yurt içi ekonomik sınırlar dahilinde yerleşik ve kurumsal olmayan hanehalklarının yanı sıra yabancı ziyaretçilerin yurt içinde gerçekleştirdiği nihai parasal tüketim harcamalarını içerir. Yatırım niteliğindeki varlık alımları, gelir vergileri ve sosyal güvenlik primleri kavramsal olarak tüketim tanımı dışında bırakılmaktadır.</p>
+    <p>4. Referans dönem seçimi, endeksin baz yılı ile fiyat referans dönemi ve ağırlık referans dönemi arasındaki matematiksel ilişkiyi belirler. Mevcut uygulamada 2003=100 temel yıllı zincirleme endeks yapısı kullanılmakta olup her takvim yılının Aralık ayı, izleyen yılın fiyat referans dönemini oluşturmaktadır.</p>
+    <p>5. Parasal nihai tüketim harcaması kavramı, mal veya hizmetin mülkiyet devrinin ya da hizmet sunumunun gerçekleştiği andaki alıcı fiyatlarını esas alır. Dolaylı vergiler (KDV, ÖTV) ve zorunlu ek ücretler alıcı fiyatına dahil edilirken, koşullu kredi faizleri ve gecikme cezaları endeks kapsamı dışında tutulur.</p>
+
+    <h2>2. COICOP Sınıflaması ve Sepet Mimarisi</h2>
+    <p>6. TÜFE sepeti hiyerarşik olarak 12 ana harcama grubu, 43 alt grup, 91 sınıf, 143 alt sınıf ve yüzlerce temel başlık düzeyinde yapılandırılmıştır. En alt katmanda yer alan madde çeşitleri, hanehalkı bütçe araştırması ve idari kayıtların birleştirilmesiyle her yıl sonunda güncellenmektedir.</p>
+    <p>7. Bir maddenin endeks sepetine dahil edilebilmesi için toplam tüketim harcamaları içindeki payının binde bir (1/1000) eşiğini aşması ve fiyatının zaman içinde tutarlı biçimde izlenebilir nitelikte olması beklenir. Eşiğin altına gerileyen kalemler temsil gücünü yitirdiğinde yıl sonu revizyonuyla sepetten çıkarılır.</p>
+    <p>8. Teknolojik dönüşüm hızının yüksek olduğu elektronik donanım, haberleşme paketleri ve dijital abonelik kalemlerinde temsilci ürün tanımları dar model kodları yerine fonksiyonel özellik kümeleri üzerinden kurgulanır. Böylece yıl içinde piyasadan çekilen modellerin yerine ikame ürünlerin kesintisiz bağlanması sağlanır.</p>
+    <p>9. İstatistiksel bölge birimleri sınıflaması (İBBS Düzey 2) kapsamında 26 bölge merkezi ve bağlı ilçelerde kurulan saha teşkilatı, yerel tüketim yoğunluğunu yansıtan işyerlerini olasılıklı ve amaçlı örnekleme karmasıyla belirler. Zincir marketler, yerel bakkallar, semt pazarları, e-ticaret platformları ve kamu tarifeleri eşzamanlı olarak izlenir.</p>
+    <p>10. İşyeri örnekleminde ciro büyüklüğü temel ağırlıklandırma ölçütü olarak kullanılır. Yüksek işlem hacmine sahip organize perakende kanallarından derlenen barkod verileri, geleneksel saha ziyaretiyle toplanan fiyat gözlemleriyle birleştirilerek temsil sapması minimize edilir.</p>
+
+    <h2>3. Ağırlık Kaynakları ve Güncelleme Yöntemi</h2>
+    <p>11. Sabit bazlı Laspeyres endekslerinde tüketim kalıplarının yıllar boyunca değişmez varsayılması ikame yanlılığına yol açtığından, TÜİK her yıl Aralık ayında harcama ağırlıklarını yenileyen yıllık zincirleme Laspeyres yaklaşımını uygular.</p>
+    <p>12. Ağırlıkların temel veri kaynağını Ulusal Hesaplar hanehalkı nihai tüketim harcamaları tabloları ile Hanehalkı Bütçe Araştırması (HBA) mikro veri setleri oluşturur. Ayrıca enerji piyasası düzenleme verileri, telekomünikasyon abone istatistikleri, akaryakıt satış hacimleri ve tütün-alkol bandrol kayıtları yardımcı idari kaynak olarak sürece dahil edilir.</p>
+    <p>13. Ulusal hesap verileri genellikle t-2 veya t-1 dönemine ait kesinleşmiş büyüklükleri yansıttığından, ağırlıkların t-1 yılı Aralık ayı fiyat düzeyine taşınması (fiyat güncellemesi / price-updating) zorunludur. Bu işlem, hacim sabit tutularak harcama paylarının göreli fiyat değişimleriyle yeniden ölçeklendirilmesini ifade eder.</p>
+    <p>14. Fiyat güncellenmiş ağırlıkların toplamı 100 veya 1000 olacak şekilde normalize edilir. Böylece yıl başındaki endeks başlangıç noktasında harcama payları ile cari göreli fiyat yapısı arasında tam matematiksel uyum tesis edilmiş olur.</p>
+    <p>15. Olağanüstü talep kaymalarının yaşandığı dönemlerde (örneğin salgın veya tedarik zinciri şokları), iki yıl gecikmeli bütçe anketleri yerine kredi kartı harcama özetleri ve perakende ciro endeksleri kullanılarak ağırlıkların yakın dönem tüketim davranışını yansıtması sağlanır.</p>
+
+    <h2>4. Fiyat Derleme Takvimi ve Veri Kaynakları</h2>
+    <p>16. Saha fiyat derleme süreci ayın ilk gününden son haftasına kadar yayılmış belirli periyotlarda yürütülür. Taze meyve-sebze, akaryakıt ve mücevherat gibi yüksek oynaklığa sahip kalemlerde fiyatlar ayda dört kez (haftalık) veya günlük frekansta takip edilirken, dayanıklı tüketim malları ve hizmet kalemlerinde aylık iki veya tek gözlem yeterlidir.</p>
+    <p>17. Barkod (scanner) verileri, perakende zincirlerinin kasa sistemlerinden geçen gerçek işlem tutarlarını ve satış miktarlarını içerdiği için katalog fiyatlarına kıyasla çok daha yüksek doğruluk sunar. Birim değer (unit value) hesaplanırken aynı GTIN kodlu ürünün ilgili haftadaki toplam cirosu toplam satış adedine bölünür.</p>
+    <p>18. İnternet üzerinden otomatik veri kazıma (web scraping) yöntemleri; uçak biletleri, otel konaklamaları, giyim, beyaz eşya ve çevrimiçi yemek siparişi kategorilerinde geleneksel saha derlemesini tamamlayıcı rol üstlenir. Dinamik fiyatlama uygulayan ulaştırma kalemlerinde farklı rezervasyon pencereleri (örneğin uçuştan 1, 7, 15 ve 30 gün önce) ayrı alt katmanlar halinde izlenir.</p>
+    <p>19. İndirimli satışlar, tüm tüketicilere ayrım gözetmeksizin açık olmak ve ürünün kusurlu ya da son kullanma tarihi geçmiş olmaması kaydıyla endeks hesaplamasına dahil edilir. Sadakat kartı indirimleri ise kart sahipliğinin nüfusun geniş kesimine yayıldığı durumlarda geçerli satış fiyatı olarak kabul edilir.</p>
+    <p>20. Kamu tarafından yönetilen ve yönlendirilen fiyatlar (elektrik, doğalgaz, şebeke suyu, şehir içi toplu taşıma, köprü-otoyol geçişleri ve ilaç referans fiyatları) Resmi Gazete, belediye meclis kararları ve düzenleyici kurum bültenleri üzerinden yürürlük tarihi dikkate alınarak gün ağırlıklı biçimde hesaplanır.</p>
+
+    <div class="formula">
+      I_(t / 0) = I_(Dec(y-1) / 0) × Σ [ w_(i, Dec(y-1)) × ( P_(i, t) / P_(i, Dec(y-1)) ) ]
+    </div>
+
+    <h2>5. Temel Düzey Endeks Formülleri: Jevons ve Dutot</h2>
+    <p>21. Harcama ağırlıklarının bulunmadığı en alt katmanda (temel başlık düzeyi / elementary aggregate), bireysel fiyat gözlemlerinin birleştirilmesinde geometrik ortalama (Jevons formülü) standart yöntem olarak benimsenmiştir.</p>
+    <p>22. Jevons endeksi, ilgili aydaki fiyatların geometrik ortalamasının referans dönemdeki (bir önceki yılın Aralık ayı) fiyatların geometrik ortalamasına oranlanmasıyla elde edilir. Geometrik ortalama, aritmetik ortalamaya dayalı Carli formülünün sergilediği yukarı yönlü zincirleme sapmasını (chain drift) ortadan kaldırır ve mikro düzeyde birim esneklikli ikame davranışıyla tutarlıdır.</p>
+    <p>23. Homojen tarife yapısına sahip bazı idari kalemlerde veya sıfıra yakın fiyat geçişlerinin olabildiği özel hizmet türlerinde aritmetik ortalamaların oranı olan Dutot formülü istisnai olarak kullanılabilir. Ancak heterojen ürünlerin aynı temel başlık altında toplandığı durumlarda Dutot formülü yüksek fiyatlı ürünlere örtük olarak fazla ağırlık verdiğinden tercih edilmez.</p>
+    <p>24. Bölgesel düzeyde hesaplanan temel başlık endeksleri, İBBS Düzey 2 bölgelerinin harcama ağırlıklarıyla birleştirilerek Türkiye geneli madde endekslerine ulaşılır. Üst toplulaştırma basamaklarının tamamında ağırlıklı aritmetik ortalama esasına dayanan Young/Laspeyres tipi formül uygulanır.</p>
+    <p>25. Zincirleme işlemi her yılın Aralık ayında gerçekleştirilir. Yeni yılın Ocak ayı endeksi (Aralık=100 bazında) hesaplandıktan sonra, bir önceki yılın Aralık ayı 2003=100 bazlı endeks değeriyle çarpılıp 100'e bölünerek uzun dönemli zaman serisi kesintisiz biçimde sürdürülür.</p>
+
+    <h2>6. Eksik Fiyatlar, İkame ve Kalite Düzeltmesi</h2>
+    <p>26. Saha çalışması sırasında bir ürünün geçici olarak stokta bulunmaması halinde fiyat doğrudan sıfır veya sabit kabul edilmez; aynı temel başlık ve bölgedeki mevcut diğer ürünlerin aylık fiyat değişim oranı üzerinden emsal değer ataması (imputation) yapılır.</p>
+    <p>27. Bir ürün üst üste üç dönem boyunca piyasada bulunamazsa kalıcı olarak kaybolmuş sayılır ve aynı tüketim amacına hizmet eden en yakın temsilci ürünle ikame edilir. İkame sırasında eski ve yeni ürün arasındaki fiyat farkının ne kadarının saf fiyat artışından, ne kadarının teknik özellik (kalite) farkından kaynaklandığı ayrıştırılmalıdır.</p>
+    <p>28. Doğrudan karşılaştırma (direct comparison) yöntemi yalnızca ambalaj rengi veya marjinal tasarım değişikliği gibi tüketici faydasını etkilemeyen durumlarda uygulanır. Gramaj değişimlerinde ise birim fiyat düzeltmesi yapılarak eşdeğer miktar üzerinden karşılaştırma sağlanır.</p>
+    <p>29. Eski ve yeni modelin aynı ayda piyasada birlikte bulunduğu durumlarda örtüşme (overlap) yöntemi devreye girer; bu yaklaşımda iki ürün arasındaki eşzamanlı piyasa fiyat oranının kalite farkını yansıttığı varsayılır.</p>
+    <p>30. Otomobil, dizüstü bilgisayar ve akıllı telefon gibi çok boyutlu teknik özelliklere sahip dayanıklı mallarda örtük kalite düzeltmesi veya hedonik regresyon modelleri kullanılır. Hedonik yaklaşımda ürünün fiyatı; işlemci hızı, bellek kapasitesi, ekran çözünürlüğü, motor gücü ve yakıt tüketimi gibi ölçülebilir niteliklerin fonksiyonu olarak tahmin edilir ve özellik değişiminin gölge fiyatı endeksten arındırılır.</p>
+
+    <h2>7. Mevsimsel Ürünlerin Endekse Dahil Edilmesi</h2>
+    <p>31. Taze meyve, sebze, kışlık-yazlık giyim ve sezonluk turizm paketleri yılın belirli aylarında piyasadan tamamen çekilir. Bu ürünlerin yıl boyu sabit ağırlıkla mı yoksa değişken aylık ağırlıklarla mı izleneceği enflasyon oynaklığını doğrudan etkileyen kritik bir metodolojik tercihtir.</p>
+    <p>32. Sabit ağırlık yaklaşımında (strict annual weights), sezon dışı kalan ürünün ağırlığı korunur; fiyatı ise aynı alt sınıftaki sezon içi mevcut ürünlerin ortalama fiyat hareketiyle (counter-seasonal veya all-seasonal imputation) tahmin edilir. Ürün yeni sezonda tezgaha döndüğünde birikmiş emsal fiyat üzerinden gerçek fiyata geçiş yapılır.</p>
+    <p>33. Değişken ağırlık yaklaşımında ise grup ağırlığı yıl içinde sabit tutulurken grup altındaki maddelerin aylık ağırlıkları mevsime göre değişir. Eurostat HICP standartlarına uyum çerçevesinde sınıf düzeyinde sabit yıllık ağırlıkların korunduğu emsal fiyat atama yöntemleri serideki yapay sıçramaları sınırlandırmaktadır.</p>
+    <p>34. Sezon başlangıcındaki ilk hafta genellikle arzın çok kısıtlı ve fiyatların olağandışı yüksek olduğu "turfanda" dönemidir. Aşırı uç değerlerin endeksi bozmasını önlemek amacıyla ürünün yaygın satış noktalarının belirli bir yüzdesinde bulunabilirlik koşulunu sağlaması beklenir.</p>
+    <p>35. İndirim sezonunun sonunda stok eritme amacıyla yalnızca tekil beden veya hasarlı numunelerin kaldığı giyim ürünlerinde fiyat gözlemi sonlandırılarak yeni sezon koleksiyonuna köprüleme (bridging) yöntemiyle geçiş yapılır.</p>
+
+    <h2>8. Konut, Kira ve Kademeli Tarife Hesaplamaları</h2>
+    <p>36. Konut ana grubu altında gerçek kiracıların ödediği kira bedelleri izlenirken, konut sahiplerinin kendi evlerinde oturmalarından doğan hizmet akışı (zımni kira) HICP metodolojisine paralel olarak manşet TÜFE dışında tutulmakta, bunun yerine konut sahibi olmanın maliyetini ayrı izleyen göstergeler altında değerlendirilmektedir.</p>
+    <p>37. Gerçek kira paneli, coğrafi tabakalandırma ve konut büyüklüğüne göre seçilmiş kiracı hanelerden oluşur. Kira sözleşmeleri çoğunlukla yılda bir kez yenilendiğinden, aylık kira endeksi o ay sözleşmesi yenilenen kiracılar ile kira tutarı sabit kalan mevcut kiracıların ağırlıklı ortalamasını yansıtır; dolayısıyla piyasadaki yeni ilan kiralarından daha kademeli hareket eder.</p>
+    <p>38. Elektrik, doğalgaz ve şebeke suyunda tüketim miktarına göre birim fiyatın değiştiği kademeli tarifeler uygulanmaktadır. Bu kalemlerde tek bir kademe fiyatı yerine tipik hanehalkı tüketim profillerini (örneğin düşük, orta ve yüksek tüketim dilimlerini) temsil eden bileşik fatura tutarları üzerinden ortalama birim fiyat değişimi hesaplanır.</p>
+    <p>39. Sübvansiyonlar veya belirli bir tüketim limitine kadar sağlanan ücretsiz kullanım hakları yürürlüğe girdiğinde, hanehalkının fiilen cebinden çıkan parasal ödeme esas alındığı için ilgili ayda tarifeli malın endeks değerinde düşüş, uygulama sona erdiğinde ise baz etkisiyle yükseliş gözlenir.</p>
+    <p>40. Sağlık ve eğitim hizmetlerinde sosyal güvenlik kapsamındaki katılım payları, özel hastane fark ücretleri ve vakıf okullarının kademeli öğrenim ücretleri, kayıt dönemlerine bağlı kalmaksızın hizmetin sunulduğu eğitim-öğretim aylarına yayılarak muhasebeleştirilir.</p>
+
+    <h2>9. Özel Kapsamlı TÜFE Göstergeleri (Çekirdek Enflasyon)</h2>
+    <p>41. Para politikası analizlerinde geçici arz şoklarını, iklim kaynaklı gıda oynaklığını ve vergi ayarlamalarını ayrıştırmak amacıyla A'dan F'ye kadar tanımlanmış Özel Kapsamlı TÜFE göstergeleri yayımlanır.</p>
+    <p>42. B göstergesi işlenmemiş gıda ürünleri, enerji, alkollü içkiler ve tütün ile altını hariç tutarken; en yakından izlenen çekirdek tanımlarından biri olan C göstergesi enerji, gıda ve alkolsüz içecekler, alkollü içkiler ile tütün ürünleri ve altını kapsam dışı bırakarak temel mal ve hizmet eğilimini ölçer.</p>
+    <p>43. Mevsim etkilerinden arındırılmış aylık TÜFE ve çekirdek alt endeks serileri, takvim ve mevsimsellik bileşenlerini istatistiksel modellerle (TRAMO/SEATS veya X-13ARIMA-SEATS) ayrıştırarak kısa dönemli enflasyon ana eğiliminin (momentum) daha net okunmasına imkan tanır.</p>
+    <p>44. Veri kalitesi güvence süreçleri kapsamında saha verileri merkezi veri tabanına aktarıldığında otomatik uç değer (outlier) algoritmaları çalıştırılır; bir önceki aya göre istatistiksel güven aralığını aşan tüm fiyat değişimleri bölge sorumluları tarafından fatura, etiket fotoğrafı veya tarife belgesiyle teyit edilir.</p>
+    <p>45. Sonuç olarak TÜFE metodolojisi; dinamik sepet yapısı, barkod ve dijital veri entegrasyonu, Jevons geometrik ortalama formülü ve sistematik kalite düzeltme mekanizmaları sayesinde hanehalkının karşılaştığı enflasyonu uluslararası istatistik standartlarıyla tam uyumlu biçimde ölçmeyi sürdürmektedir.</p>
+  </main>
+
+  <footer>
+    RefleksDost Demo Test Sayfası • TÜİK Enflasyon Metodolojisi Örnek Okuma Metni
+  </footer>
+</body>
+</html>

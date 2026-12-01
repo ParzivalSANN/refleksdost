@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "RefleksDost – Okuma Sıkılma Algılayıcı",
+  "version": "2.0.0",
+  "description": "Uzun metin okurken sıkılma, kafa karışıklığı veya odak kaybını algılar; seçtiğin tarzda hazır havuzdan tek bir mim/alıntı patlatır.",
+  "permissions": ["storage", "scripting", "activeTab"],
+  "host_permissions": ["https://api.giphy.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "RefleksDost", "default_popup": "popup.html" },
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["player.html", "player.js", "videos/*"], "matches": ["<all_urls>"] }
+  ]
+}

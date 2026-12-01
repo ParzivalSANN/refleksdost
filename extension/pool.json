@@ -1,0 +1,32 @@
+[
+  { "id": "m_beyin_v", "durum": "beyin_yandi_anlamadi", "tarz": "meme", "tip": "video", "src": "videos/beyin_yandi.mp4", "metin": "Beyin yandı! Bu paragrafı üçüncü kez okuyorsun..." },
+  { "id": "m_beyin_1", "durum": "beyin_yandi_anlamadi", "tarz": "meme", "tip": "metin", "emoji": "🤯", "metin": "Paragraf: 4 satır.\nSen: 4. kez okuyorsun." },
+  { "id": "m_beyin_2", "durum": "beyin_yandi_anlamadi", "tarz": "meme", "tip": "metin", "emoji": "🧠🔥", "metin": "Yazar bunu anlatırken kendisi de anlamamış olabilir. Rahat ol." },
+  { "id": "m_beyin_3", "durum": "beyin_yandi_anlamadi", "tarz": "meme", "tip": "metin", "emoji": "🫠", "metin": "Beynin şu an: 'Yükleniyor... %3'" },
+  { "id": "q_beyin_1", "durum": "beyin_yandi_anlamadi", "tarz": "motivasyon", "tip": "metin", "emoji": "💡", "metin": "Hayatta en hakiki mürşit ilimdir.", "kaynak": "Mustafa Kemal Atatürk" },
+  { "id": "q_beyin_2", "durum": "beyin_yandi_anlamadi", "tarz": "motivasyon", "tip": "metin", "emoji": "💧", "metin": "Damlaya damlaya göl olur. Bir cümle daha.", "kaynak": "Atasözü" },
+  { "id": "x_beyin_1", "durum": "beyin_yandi_anlamadi", "tarz": "mola", "tip": "metin", "emoji": "✍️", "metin": "Takıldığın cümleyi kendi kelimelerinle tek satıra yaz. Sonra devam." },
+  { "id": "x_beyin_2", "durum": "beyin_yandi_anlamadi", "tarz": "mola", "tip": "metin", "emoji": "🔎", "metin": "Bilmediğin tek kelimeyi bul, onu araştır. Genelde düğüm oradadır." },
+
+  { "id": "m_uyku_v", "durum": "uyukluyor_sikildi", "tarz": "meme", "tip": "video", "src": "videos/uyukluyor.mp4", "metin": "Hey uyan! Ekran başında uyuyakaldın galiba." },
+  { "id": "m_uyku_1", "durum": "uyukluyor_sikildi", "tarz": "meme", "tip": "metin", "emoji": "😴", "metin": "Alooo! Metin seni okuyor şu an, sen onu değil." },
+  { "id": "m_uyku_2", "durum": "uyukluyor_sikildi", "tarz": "meme", "tip": "metin", "emoji": "🥱", "metin": "Gözlerin: 'bir dakika dinleneceğiz'\n45 dakika sonra..." },
+  { "id": "m_uyku_3", "durum": "uyukluyor_sikildi", "tarz": "meme", "tip": "metin", "emoji": "🐌", "metin": "Okuma hızın şu an: salyangoz, pazar sabahı." },
+  { "id": "q_uyku_1", "durum": "uyukluyor_sikildi", "tarz": "motivasyon", "tip": "metin", "emoji": "⚡", "metin": "Bilgi güçtür.", "kaynak": "Francis Bacon" },
+  { "id": "q_uyku_2", "durum": "uyukluyor_sikildi", "tarz": "motivasyon", "tip": "metin", "emoji": "🏁", "metin": "Sabrın sonu selamettir. Az kaldı.", "kaynak": "Atasözü" },
+  { "id": "x_uyku_1", "durum": "uyukluyor_sikildi", "tarz": "mola", "tip": "metin", "emoji": "🧍", "metin": "Kalk, 20 saniye esne. Bir bardak su iç. Metin kaçmıyor." },
+  { "id": "x_uyku_2", "durum": "uyukluyor_sikildi", "tarz": "mola", "tip": "metin", "emoji": "👀", "metin": "20-20-20: 20 saniye boyunca 6 metre uzağa bak." },
+
+  { "id": "m_panik_v", "durum": "panik_odak_kaybi", "tarz": "meme", "tip": "video", "src": "videos/panik_odak.mp4", "metin": "Sakin ol şampiyon! Odak dağıldı, derin bir nefes al." },
+  { "id": "m_panik_1", "durum": "panik_odak_kaybi", "tarz": "meme", "tip": "metin", "emoji": "😵‍💫", "metin": "14 sekme açık, 0 tanesi okunuyor. Klasik." },
+  { "id": "m_panik_2", "durum": "panik_odak_kaybi", "tarz": "meme", "tip": "metin", "emoji": "🏎️", "metin": "Bu hızla kaydırırsan metin seni radara yakalar." },
+  { "id": "q_panik_1", "durum": "panik_odak_kaybi", "tarz": "motivasyon", "tip": "metin", "emoji": "🐢", "metin": "Acele işe şeytan karışır.", "kaynak": "Atasözü" },
+  { "id": "x_panik_1", "durum": "panik_odak_kaybi", "tarz": "mola", "tip": "metin", "emoji": "🌬️", "metin": "4 saniye al, 4 tut, 4 ver. İki tur. Sonra tek sekmeye dön." },
+  { "id": "x_panik_2", "durum": "panik_odak_kaybi", "tarz": "mola", "tip": "metin", "emoji": "🎯", "metin": "Şu an tek bir sekme seç. Gerisi 10 dakika bekleyebilir." },
+
+  { "id": "m_harika_v", "durum": "harika_gidiyor_tebrik", "tarz": "meme", "tip": "video", "src": "videos/harika_tebrik.mp4", "metin": "Harika odaklandın! Görev tamam, tebrikler!" },
+  { "id": "m_harika_1", "durum": "harika_gidiyor_tebrik", "tarz": "meme", "tip": "metin", "emoji": "🏆", "metin": "Sonuna kadar okudun. İnternette bunu yapan son insan olabilirsin." },
+  { "id": "m_harika_2", "durum": "harika_gidiyor_tebrik", "tarz": "meme", "tip": "metin", "emoji": "🎉", "metin": "Achievement unlocked: Uzun Metin Fatihi" },
+  { "id": "q_harika_1", "durum": "harika_gidiyor_tebrik", "tarz": "motivasyon", "tip": "metin", "emoji": "🌱", "metin": "Emek olmadan yemek olmaz. Hak ettin.", "kaynak": "Atasözü" },
+  { "id": "x_harika_1", "durum": "harika_gidiyor_tebrik", "tarz": "mola", "tip": "metin", "emoji": "☕", "metin": "Bitti! Şimdi 5 dakika ekrandan uzaklaş, ödülün bu." }
+]
