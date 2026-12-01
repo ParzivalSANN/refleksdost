@@ -3,54 +3,60 @@
 <head>
 <meta charset="UTF-8" />
 <title>RefleksDost</title>
+<link rel="stylesheet" href="ui.css" />
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: transparent;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .card { position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden;
-    background: #16161d; color: #f4f4f6; border-radius: 18px; border: 1px solid rgba(255,255,255,.1);
-    animation: in 260ms cubic-bezier(.34,1.56,.64,1) both; }
+  html, body { background: transparent; overflow: hidden; }
+  body { padding: 0; }
+  .card {
+    --c: #b18cff;
+    position: relative; overflow: hidden; border-radius: 20px;
+    background:
+      radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--c) 28%, transparent), transparent 60%),
+      var(--bg);
+    border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
+    animation: in 320ms cubic-bezier(.34,1.56,.64,1) both;
+  }
   .card.out { animation: out 180ms ease-in both; }
-  @keyframes in { from { opacity: 0; transform: translateY(16px) scale(.92); } }
-  @keyframes out { to { opacity: 0; transform: translateY(10px) scale(.96); } }
-  @media (prefers-reduced-motion: reduce) { .card, .card.out { animation: none; } }
+  @keyframes in { from { opacity: 0; transform: translateY(18px) scale(.9); } }
+  @keyframes out { to { opacity: 0; transform: translateY(12px) scale(.96); } }
 
-  .media { flex: 1; min-height: 0; background: #0c0c11; display: grid; place-items: center; }
-  .media video, .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .text { padding: 18px 20px; text-align: center; display: grid; gap: 10px; place-items: center; }
-  .emoji { font-size: 46px; line-height: 1; }
-  .quote { font-size: 16px; font-weight: 600; line-height: 1.4; white-space: pre-line; text-wrap: balance; }
-  .src { font-size: 12px; color: #a1a1aa; }
+  .head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 0 16px; }
+  .tag { font: 600 12px/1 var(--font); color: var(--c); letter-spacing: .02em; display: flex; gap: 6px; align-items: center; }
+  .tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
 
-  .bar { display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 12px; background: #1e1e27; }
-  .cap { flex: 1; font-size: 12.5px; line-height: 1.3; color: #d4d4d8; overflow: hidden;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  button { border: 0; background: transparent; color: #e4e4e7; width: 32px; height: 32px; border-radius: 8px;
-    font-size: 15px; cursor: pointer; display: grid; place-items: center; transition: background 120ms; }
-  button:hover { background: rgba(255,255,255,.1); }
-  button:focus-visible { outline: 2px solid #a78bfa; outline-offset: 1px; }
-  button.on { background: rgba(167,139,250,.25); }
-  .progress { position: absolute; left: 0; top: 0; height: 3px; background: #a78bfa; width: 100%;
-    transform-origin: left; }
-  .unmute { position: absolute; top: 10px; left: 10px; background: #fbbf24; color: #111; font: 700 12px system-ui;
-    padding: 6px 10px; border-radius: 8px; width: auto; height: auto; }
-  .unmute:hover { background: #fcd34d; }
-  [hidden] { display: none !important; }
+  .body { padding: 6px 20px 14px; display: grid; justify-items: center; text-align: center; gap: 8px; }
+  .emoji { width: 84px; height: 84px; display: grid; place-items: center; font-size: 60px; line-height: 1; }
+  .emoji img { width: 84px; height: 84px; }
+  .quote { font: 600 15.5px/1.45 var(--font); color: var(--fg); white-space: pre-line; text-wrap: pretty; }
+  .src { font-size: 12px; color: var(--muted); }
+
+  .media { margin: 10px 12px 0; border-radius: 14px; overflow: hidden; background: #000; }
+  .media video, .media img { display: block; width: 100%; max-height: 240px; object-fit: cover; }
+  .cap { padding: 10px 16px 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+  .foot { display: flex; align-items: center; gap: 2px; padding: 0 8px 10px 14px; }
+  .foot .sp { flex: 1; font-size: 11px; color: var(--muted); }
+  .progress { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--c); transform-origin: left; opacity: .9; }
+  .unmute { position: absolute; top: 52px; left: 24px; z-index: 2; }
 </style>
 </head>
 <body>
-  <div class="card" id="card">
-    <div class="progress" id="progress"></div>
-    <div class="media" id="media"></div>
-    <button class="unmute" id="unmute" hidden>🔊 Sesi aç</button>
-    <div class="bar">
-      <div class="cap" id="cap"></div>
-      <button id="up" title="Bunu sevdim, daha çok göster" aria-label="Beğen">👍</button>
-      <button id="down" title="Bunu bir daha gösterme" aria-label="Beğenme">👎</button>
-      <button id="mute" title="Bu sitede bir daha çıkma" aria-label="Bu sitede sustur">🔕</button>
-      <button id="close" title="Kapat (Esc)" aria-label="Kapat">✕</button>
+  <div class="card" id="card" role="dialog" aria-live="polite">
+    <div class="head">
+      <div class="tag"><i></i><span id="baslik"></span></div>
+      <button class="icon" id="close" title="Kapat (Esc)" aria-label="Kapat">✕</button>
     </div>
+    <div id="content"></div>
+    <button class="btn small unmute" id="unmute" hidden>🔊 Sesi aç</button>
+    <div class="foot">
+      <span class="sp" id="credit"></span>
+      <button class="icon" id="up" title="Bunu sevdim, daha sık göster" aria-label="Beğen">👍</button>
+      <button class="icon" id="down" title="Bunu bir daha gösterme" aria-label="Beğenme">👎</button>
+      <button class="icon" id="mute" title="Bu sitede bir daha çıkma" aria-label="Bu sitede sustur">🔕</button>
+    </div>
+    <div class="progress" id="progress"></div>
   </div>
+  <script src="core.js"></script>
   <script src="player.js"></script>
 </body>
 </html>

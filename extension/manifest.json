@@ -1,16 +1,29 @@
 {
   "manifest_version": 3,
   "name": "RefleksDost – Okuma Sıkılma Algılayıcı",
-  "version": "2.0.0",
-  "description": "Uzun metin okurken sıkılma, kafa karışıklığı veya odak kaybını algılar; seçtiğin tarzda hazır havuzdan tek bir mim/alıntı patlatır.",
+  "short_name": "RefleksDost",
+  "version": "3.0.0",
+  "description": "Uzun metin okurken takıldığını, sıkıldığını ya da odağını kaybettiğini algılar; seçtiğin tarzda hazır havuzdan tek bir mim, fıkra veya mola kartı çıkarır.",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
   "permissions": ["storage", "scripting", "activeTab"],
-  "host_permissions": ["https://api.giphy.com/*"],
+  "host_permissions": ["https://api.giphy.com/*", "https://api.klipy.com/*"],
   "background": { "service_worker": "background.js" },
-  "action": { "default_title": "RefleksDost", "default_popup": "popup.html" },
+  "action": {
+    "default_title": "RefleksDost",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "options_page": "studio.html",
+  "commands": {
+    "mim-at": {
+      "suggested_key": { "default": "Alt+Shift+M" },
+      "description": "Şu anki duruma uygun bir kartı hemen göster"
+    }
+  },
   "content_scripts": [
     { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }
   ],
   "web_accessible_resources": [
-    { "resources": ["player.html", "player.js", "videos/*"], "matches": ["<all_urls>"] }
+    { "resources": ["player.html", "player.js", "core.js", "ui.css", "anim/*"], "matches": ["<all_urls>"] }
   ]
 }

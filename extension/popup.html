@@ -3,99 +3,86 @@
 <head>
 <meta charset="UTF-8" />
 <title>RefleksDost</title>
+<link rel="stylesheet" href="ui.css" />
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { width: 320px; padding: 14px; background: #16161d; color: #f4f4f6;
-    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  h1 { font-size: 15px; }
-  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #a1a1aa; margin: 14px 0 6px; }
-  .switch { display: flex; gap: 6px; align-items: center; cursor: pointer; color: #d4d4d8; }
-  input[type=checkbox] { accent-color: #a78bfa; width: 16px; height: 16px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips label { cursor: pointer; }
-  .chips input { position: absolute; opacity: 0; }
-  .chips span { display: inline-block; padding: 6px 10px; border-radius: 999px; background: #24242e;
-    border: 1px solid #33333f; transition: background 120ms; }
-  .chips input:checked + span { background: #a78bfa; color: #16161d; border-color: #a78bfa; font-weight: 600; }
-  .chips input:focus-visible + span { outline: 2px solid #a78bfa; outline-offset: 2px; }
-  .row { display: grid; grid-template-columns: 22px 1fr 38px; align-items: center; gap: 6px; margin: 4px 0; }
-  .meter { height: 6px; background: #24242e; border-radius: 3px; overflow: hidden; }
-  .meter i { display: block; height: 100%; background: #52525b; transition: width 300ms; }
-  .row.win .meter i { background: #a78bfa; }
-  .pct { text-align: right; color: #a1a1aa; font-variant-numeric: tabular-nums; font-size: 12px; }
-  .verdict { color: #d4d4d8; margin-top: 4px; font-size: 12px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  button { padding: 8px; border: 1px solid #33333f; border-radius: 8px; background: #24242e; color: #f4f4f6;
-    font: inherit; cursor: pointer; text-align: left; }
-  button:hover { background: #2e2e3a; }
-  button:focus-visible, input:focus-visible { outline: 2px solid #a78bfa; outline-offset: 1px; }
-  details { margin-top: 14px; border-top: 1px solid #24242e; padding-top: 10px; }
-  summary { cursor: pointer; color: #a1a1aa; }
-  .field { display: grid; gap: 4px; margin-top: 8px; }
-  .field input { padding: 7px 8px; background: #24242e; border: 1px solid #33333f; border-radius: 6px; color: #f4f4f6; font: inherit; }
-  .hint { font-size: 11.5px; color: #a1a1aa; }
-  .hint a { color: #c4b5fd; }
-  #feedback { min-height: 18px; margin-top: 8px; color: #86efac; font-size: 12px; }
+  body { width: 340px; padding: 14px 14px 12px; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .logo { width: 30px; height: 30px; }
+  h1 { font: 700 15px/1.1 var(--display); flex: 1; }
+  h1 small { display: block; font: 400 11.5px var(--font); color: var(--muted); margin-top: 2px; }
+  section { margin-top: 14px; }
+  section > .label { margin-bottom: 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .snooze { margin-top: 10px; display: flex; gap: 8px; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 12.5px; }
+  .snooze .btn { white-space: nowrap; flex: none; }
+
+  .meters { display: grid; gap: 7px; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 20px 74px 1fr 34px; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .row.win { color: var(--fg); }
+  .track { position: relative; height: 6px; border-radius: 3px; background: #2a2a35; }
+  .track b { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: #4a4a5c; transition: width 300ms ease; }
+  .row.win .track b { background: var(--c); box-shadow: 0 0 8px var(--c); }
+  .track .esik { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; opacity: .5; border-radius: 1px; }
+  .pct { text-align: right; font-variant-numeric: tabular-nums; }
+  .verdict { font-size: 12px; color: var(--muted); padding-top: 2px; }
+  .verdict b { color: var(--fg); font-weight: 600; }
+
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .trig { display: grid; justify-items: center; gap: 3px; padding: 8px 2px 7px; border-radius: 11px; background: var(--panel); border: 1px solid var(--line);
+    font-size: 10.5px; color: var(--muted); transition: border-color 120ms, transform 120ms; }
+  .trig:hover { border-color: var(--c); color: var(--fg); }
+  .trig:active { transform: scale(.95); }
+  .trig img { width: 28px; height: 28px; }
+  footer { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; }
+  #feedback { font-size: 12px; color: var(--ok); min-height: 17px; }
 </style>
 </head>
 <body>
   <header>
-    <h1>RefleksDost</h1>
-    <label class="switch"><input type="checkbox" id="enabled" /> Aktif</label>
+    <img class="logo" src="icons/icon48.png" alt="" />
+    <h1>RefleksDost <small id="sub">Okurken sıkılınca yanında</small></h1>
+    <label class="switch" title="Otomatik algılama"><input type="checkbox" id="enabled" /><i></i></label>
   </header>
 
-  <h2>Tarzın</h2>
-  <div class="chips" id="tarz">
-    <label><input type="radio" name="tarz" value="karisik" /><span>🎲 Karışık</span></label>
-    <label><input type="radio" name="tarz" value="meme" /><span>😂 Mim</span></label>
-    <label><input type="radio" name="tarz" value="motivasyon" /><span>💬 Alıntı</span></label>
-    <label><input type="radio" name="tarz" value="mola" /><span>🧘 Mini mola</span></label>
-    <label><input type="radio" name="tarz" value="giphy" /><span>🎬 GIPHY</span></label>
-    <label><input type="radio" name="tarz" value="paketim" /><span>📦 Paketim</span></label>
+  <div class="snooze" id="snoozeBox">
+    <span id="snoozeText">Toplantıdasın ya da ders anlatıyorsun?</span>
+    <button class="btn small" id="snooze">⏸ 1 saat ara</button>
   </div>
 
-  <h2>Ne sıklıkla?</h2>
-  <div class="chips" id="siklik">
-    <label><input type="radio" name="siklik" value="az" /><span>Nadiren (3 dk)</span></label>
-    <label><input type="radio" name="siklik" value="normal" /><span>Normal (1 dk)</span></label>
-    <label><input type="radio" name="siklik" value="sik" /><span>Sık (20 sn)</span></label>
-  </div>
-  <label class="switch" style="margin-top:8px"><input type="checkbox" id="ses" /> Videolar sesli oynasın</label>
+  <section>
+    <div class="label">Tarzın <span class="muted" style="text-transform:none;letter-spacing:0">birden çok seçebilirsin</span></div>
+    <div class="chips" id="tarzlar"></div>
+  </section>
 
-  <h2>Şu anki karar</h2>
-  <div id="skorlar"></div>
-  <div class="verdict" id="verdict">Bir web sayfası açıp okumaya başla…</div>
-
-  <h2>Elle tetikle</h2>
-  <div class="grid">
-    <button data-etiket="beyin_yandi_anlamadi">🤯 Anlamadım</button>
-    <button data-etiket="uyukluyor_sikildi">😴 Sıkıldım</button>
-    <button data-etiket="panik_odak_kaybi">😵‍💫 Odak kaybı</button>
-    <button data-etiket="harika_gidiyor_tebrik">🎉 Bitirdim</button>
-  </div>
-  <div id="feedback" role="status"></div>
-
-  <details>
-    <summary>Mim paketleri</summary>
-    <div class="field">
-      <label for="giphyKey">GIPHY API anahtarı</label>
-      <input id="giphyKey" placeholder="ücretsiz anahtar yapıştır" autocomplete="off" />
-      <span class="hint"><a href="https://developers.giphy.com/dashboard/" target="_blank">developers.giphy.com</a> → Create an App → API. Ücretsiz.</span>
+  <section>
+    <div class="label">Ne sıklıkla?</div>
+    <div class="seg" id="siklik">
+      <label><input type="radio" name="siklik" value="az" /><span>Nadiren</span></label>
+      <label><input type="radio" name="siklik" value="normal" /><span>Normal</span></label>
+      <label><input type="radio" name="siklik" value="sik" /><span>Sık</span></label>
     </div>
-    <div class="field">
-      <label for="giphyKelime">GIPHY anahtar kelime</label>
-      <input id="giphyKelime" placeholder="ör. recep ivedik, cem yilmaz, behzat" />
-      <span class="hint">Duruma göre (confused / bored / panic / celebrate) ile birleştirilir.</span>
-    </div>
-    <div class="field">
-      <label for="pack">Kendi paketini yükle (.json)</label>
-      <input type="file" id="pack" accept=".json,application/json" />
-      <span class="hint" id="packInfo">Örnek: packs/ornek-paket.json</span>
-    </div>
-    <button id="unmuteSites" style="margin-top:10px">🔔 Susturulan siteleri aç</button>
-  </details>
+    <label class="switch" style="margin-left:12px"><input type="checkbox" id="ses" /><i></i> Ses</label>
+  </section>
 
+  <section>
+    <div class="label">Şu anki karar <span class="muted" style="text-transform:none;letter-spacing:0">çizgi = eşik</span></div>
+    <div class="meters">
+      <div id="skorlar" style="display:grid;gap:7px"></div>
+      <div class="verdict" id="verdict">Uzun bir metin açıp okumaya başla…</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Elle tetikle <span class="muted" style="text-transform:none;letter-spacing:0">Alt+Shift+M</span></div>
+    <div class="grid" id="triggers"></div>
+  </section>
+
+  <footer>
+    <div id="feedback" role="status"></div>
+    <button class="btn small" id="studio">✨ Tarz Stüdyosu</button>
+  </footer>
+
+  <script src="core.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

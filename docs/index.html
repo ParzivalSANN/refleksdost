@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RefleksDost · Okurken koptuğun anı yakalayan Chrome eklentisi</title>
+<meta name="description" content="Uzun metin okurken takıldığını, sıkıldığını ya da odağını kaybettiğini davranışından anlar; köşeye seçtiğin tarzda tek bir mim, fıkra, atasözü ya da mola kartı çıkarır." />
+<link rel="icon" href="icon512.png" />
+<meta property="og:image" content="https://parzivalsann.github.io/refleksdost/img/oto-yari.png" />
+<link rel="preconnect" href="https://api.fontshare.com" />
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=erode@400,500,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="site.css" />
+</head>
+<body>
+<a class="skip" href="#nasil">İçeriğe geç</a>
+
+<header class="bar">
+  <a class="mark" href="#top"><img src="icon512.png" alt="" width="28" height="28" />RefleksDost</a>
+  <nav aria-label="Sayfa">
+    <a href="#nasil">Nasıl çalışır</a>
+    <a href="#tarzlar">Tarzlar</a>
+    <a href="#kurulum">Kurulum</a>
+    <a href="#sorular">Sorular</a>
+  </nav>
+  <a class="btn ink" href="https://github.com/ParzivalSANN/refleksdost/releases/latest">İndir</a>
+</header>
+
+<main id="top">
+  <!-- HERO: kâğıt rapor kapağı + yanında eklentinin gerçek ekranları -->
+  <section class="hero">
+    <article class="cover">
+      <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1>Okurken koptuğun anı yakalar.</h1>
+      <p class="lead">RefleksDost, uzun bir metinde takıldığını, sıkıldığını ya da sekmeler arasında kaybolduğunu davranışından anlar. Köşeye seçtiğin tarzda tek bir kart çıkarır: bir mim, bir Nasreddin Hoca fıkrası, bir atasözü ya da 20 saniyelik bir mola.</p>
+      <div class="actions">
+        <a class="btn ink big" href="https://github.com/ParzivalSANN/refleksdost/releases/latest">Chrome için indir</a>
+        <a class="link" href="demo.html">Sıkıcı bir raporda dene →</a>
+      </div>
+      <p class="aside">Bu sayfa da bir rapor. Okumaya devam et; takılırsan RefleksDost burada da yanında.</p>
+      <ul class="facts">
+        <li><b>83</b> hazır içerik</li>
+        <li><b>5</b> durum</li>
+        <li><b>&lt;1 ms</b> karar</li>
+        <li><b>0</b> sunucu</li>
+      </ul>
+    </article>
+    <figure class="room" aria-label="Eklentinin gerçek ekran görüntüleri">
+      <img class="on" src="img/oto-yari.png" alt="Uzun bir raporun yarısında köşede beliren 'Yarıladın!' kartı" />
+      <img src="img/kart-hoca.png" alt="Takılınca çıkan Nasreddin Hoca kartı" loading="lazy" />
+      <img src="img/oto-panik.png" alt="Hızlı kaydırınca çıkan nefes molası kartı" loading="lazy" />
+      <img src="img/oto-bitirdi.png" alt="Metnin sonunda çıkan tebrik kartı" loading="lazy" />
+      <figcaption id="roomCap">Raporun yarısında: “Yarıladın!”</figcaption>
+    </figure>
+  </section>
+
+  <!-- NASIL ÇALIŞIR: karar fişi, değerler bu sayfadaki davranışınla canlı dolar -->
+  <section class="how" id="nasil">
+    <div class="how-text">
+      <h2>Üç saniyede bir karar</h2>
+      <p>RefleksDost metni okumaz, seni okur. Her üç saniyede davranışını ölçer, beş sabit durumdan birine puan verir ve eşiği geçen olursa hazır havuzdan tek bir kart seçer. Kimse geçmezse susar.</p>
+      <p>Yandaki fiş şu an <strong>senin</strong> bu sayfadaki davranışınla dolu. Aynı karar fonksiyonu eklentide de çalışıyor.</p>
+      <p class="hint" id="liveHint">Denemek için: bir paragrafta durup fareyle daire çiz ya da bir kelimeyi seç.</p>
+    </div>
+    <div class="slip" aria-live="off">
+      <h3 class="slip-title">Karar fişi <span id="slipClock">· canlı</span></h3>
+      <div class="slip-group">
+        <h4>Ölç (her 3 sn)</h4>
+        <div class="row"><span>Hareketsiz süre</span><i></i><b id="v-idle">0 sn</b></div>
+        <div class="row"><span>Aynı yerde kalma</span><i></i><b id="v-spot">0 sn</b></div>
+        <div class="row"><span>Geri dönüp okuma · daire · seçim</span><i></i><b id="v-jest">0</b></div>
+        <div class="row"><span>Okuma ilerlemesi</span><i></i><b id="v-prog">%0</b></div>
+      </div>
+      <div class="slip-group">
+        <h4>Puanla (eşik %70)</h4>
+        <div class="row s" data-k="beyin_yandi_anlamadi"><span>Takıldı</span><i></i><b>%0</b></div>
+        <div class="row s" data-k="uyukluyor_sikildi"><span>Sıkıldı</span><i></i><b>%0</b></div>
+        <div class="row s" data-k="panik_odak_kaybi"><span>Odak kaybı</span><i></i><b>%0</b></div>
+        <div class="row s" data-k="yari_yol"><span>Yarıladı</span><i></i><b>%0</b></div>
+        <div class="row s" data-k="harika_gidiyor_tebrik"><span>Bitirdi</span><i></i><b>%0</b></div>
+      </div>
+      <div class="slip-group">
+        <h4>Seç</h4>
+        <div class="row"><span>Tarzına uyan içerik</span><i></i><b>83 içinden 1</b></div>
+        <div class="row"><span>Beğendiklerin</span><i></i><b>3 kat sık</b></div>
+        <div class="row"><span>Beğenmediklerin</span><i></i><b>neredeyse hiç</b></div>
+      </div>
+      <div class="total" id="verdict">Karar: sus · henüz eşiği geçen yok</div>
+    </div>
+  </section>
+
+  <!-- DURUMLAR: kare plaka + sekmeler -->
+  <section class="plate" id="durumlar">
+    <div class="plate-img"><div class="crop"><img id="plateImg" src="img/kart-hoca.png" alt="Takılınca köşede çıkan Nasreddin Hoca kartı" /></div></div>
+    <div class="plate-side">
+      <div class="tabs" role="tablist" aria-label="Durumlar">
+        <button role="tab" aria-selected="true" data-i="0">Takıldın</button>
+        <button role="tab" aria-selected="false" data-i="1">Sıkıldın</button>
+        <button role="tab" aria-selected="false" data-i="2">Dağıldın</button>
+        <button role="tab" aria-selected="false" data-i="3">Yarıladın</button>
+        <button role="tab" aria-selected="false" data-i="4">Bitirdin</button>
+      </div>
+      <div class="plate-copy">
+        <h2 id="plateTitle">Aynı paragrafta takıldın</h2>
+        <p id="plateText">Otuz saniyedir aynı yerdesin, yukarı dönüp tekrar okuyorsun, fareyle daire çiziyorsun ya da bir kelimeyi seçip bırakıyorsun. RefleksDost bunu “anlamadım” diye okur ve düğümü çözmek için bir öneri, bir fıkra ya da bir mim çıkarır.</p>
+      </div>
+      <div class="cells">
+        <a class="cell ink" href="https://github.com/ParzivalSANN/refleksdost/releases/latest">Zip'i indir</a>
+        <a class="cell" href="demo.html">Demo raporu aç</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TARZLAR: menü -->
+  <section class="menu-wrap" id="tarzlar">
+    <div class="menu">
+      <h2>Tarz menüsü</h2>
+      <p class="menu-sub">Birden çok tarz seçersen havuz karışık gelir.</p>
+      <div class="mgroup">
+        <h3>Hazır tarzlar</h3>
+        <div class="item"><span>Mim</span><i></i><b>21 kart</b><small>“Paragraf: 4 satır. Sen: 4. kez okuyorsun.”</small></div>
+        <div class="item"><span>Nasreddin Hoca</span><i></i><b>15 fıkra</b><small>“Ya tutarsa!” Yarısı tuttu bile, öbür yarısına da maya çal.</small></div>
+        <div class="item"><span>Atasözü</span><i></i><b>15 söz</b><small>İki karpuz bir koltuğa sığmaz.</small></div>
+        <div class="item"><span>Alıntı</span><i></i><b>15 söz</b><small>Her yerde olan, hiçbir yerde değildir. Seneca</small></div>
+        <div class="item"><span>Mini mola</span><i></i><b>17 öneri</b><small>4 saniye al, 4 tut, 4 ver. İki tur.</small></div>
+      </div>
+      <div class="mgroup">
+        <h3>Sana özel</h3>
+        <div class="item"><span>GIF</span><i></i><b>GIPHY · KLIPY</b><small>Recep İvedik, Cem Yılmaz… Ücretsiz anahtarla gerçek mimler.</small></div>
+        <div class="item"><span>Kendi kartların</span><i></i><b>sınırsız</b><small>Hocanın ünlü lafı, sınıfın iç şakası. Canlı önizlemeyle.</small></div>
+        <div class="item"><span>Paket paylaş</span><i></i><b>JSON</b><small>Kartlarını dışa aktar, arkadaşın tek tıkla yüklesin.</small></div>
+      </div>
+      <div class="mgroup">
+        <h3>Kontrol sende</h3>
+        <div class="item"><span>Sıklık</span><i></i><b>20 sn – 3 dk</b></div>
+        <div class="item"><span>Hassasiyet</span><i></i><b>3 kademe</b></div>
+        <div class="item"><span>Bu sitede sustur</span><i></i><b>tek tık</b></div>
+        <div class="item"><span>1 saat ara ver</span><i></i><b>tek tık</b></div>
+        <div class="item"><span>Kapat</span><i></i><b>Esc</b></div>
+      </div>
+    </div>
+    <figure class="menu-fig">
+      <img src="img/studio.png" alt="Tarz Stüdyosu: kendi kartını yaz, sağda canlı önizleme" loading="lazy" />
+      <figcaption>Tarz Stüdyosu: kartını yaz, sağda nasıl görüneceğini anında gör.</figcaption>
+      <img src="img/popup.png" class="pop" alt="Eklenti menüsü: tarzlar, sıklık ve canlı karar skorları" loading="lazy" />
+    </figure>
+  </section>
+
+  <!-- KURULUM: dev kelime + açılır çubuklar -->
+  <section class="install" id="kurulum">
+    <div class="install-col">
+      <h2 class="giant">Kurulum</h2>
+      <details open>
+        <summary>Zip'i indir ve klasöre çıkar <span aria-hidden="true">+</span></summary>
+        <div class="panel"><p><a href="https://github.com/ParzivalSANN/refleksdost/releases/latest">GitHub Releases</a> sayfasından <b>refleksdost.zip</b> dosyasını indir, sağ tıkla → Tümünü ayıkla.</p></div>
+      </details>
+      <details>
+        <summary>Chrome'da eklentiler sayfasını aç <span aria-hidden="true">+</span></summary>
+        <div class="panel"><p>Adres çubuğuna <b>chrome://extensions</b> yaz. Sağ üstteki <b>Geliştirici modu</b> anahtarını aç.</p></div>
+      </details>
+      <details>
+        <summary>Paketlenmemiş öğe yükle <span aria-hidden="true">+</span></summary>
+        <div class="panel"><p>Sol üstteki düğmeye bas ve çıkardığın klasörü seç. Karşılama sayfası açılır; tarzını orada seçersin.</p></div>
+      </details>
+      <details>
+        <summary>Araç çubuğuna sabitle <span aria-hidden="true">+</span></summary>
+        <div class="panel"><p>Araç çubuğundaki yapboz simgesinden RefleksDost'un yanındaki iğneye bas. Menüde karar skorlarını canlı görürsün.</p></div>
+      </details>
+      <details>
+        <summary>Uzun bir metin aç ve oku <span aria-hidden="true">+</span></summary>
+        <div class="panel"><p><a href="demo.html">Demo raporu</a> ya da herhangi bir Vikipedi maddesi işini görür. Beklemek istemezsen <b>Alt + Shift + M</b>.</p></div>
+      </details>
+    </div>
+    <figure class="install-fig">
+      <video src="demo.mp4" poster="img/welcome-dene.png" muted loop playsinline autoplay preload="metadata" aria-label="RefleksDost demo kaydı"></video>
+      <figcaption>Gerçek kayıt: demo raporunda kendiliğinden çıkan kartlar, menü ve Tarz Stüdyosu.</figcaption>
+    </figure>
+  </section>
+
+  <!-- SORULAR: okuma metni -->
+  <section class="faq" id="sorular">
+    <h2>Merak edilenler</h2>
+    <div class="faq-text">
+      <p><b>Okuduğum metni bir yere gönderiyor mu?</b> Hayır. Metnin içeriğine hiç bakmaz; yalnızca hareketsizlik, kaydırma, sekme değişimi gibi davranış sinyallerini cihazında sayar. Karar da cihazında verilir.</p>
+      <p><b>Yapay zekâ mı kullanıyor?</b> Üretken yapay zekâ kullanmıyor. Serbest metin yazan bir model değil; beş sabit durumdan birini seçen deterministik bir karar katmanı. Aynı davranış hep aynı kararı verir, bu yüzden milisaniyeler içinde ve internetsiz çalışır.</p>
+      <p><b>Her sitede mi çıkar?</b> Yalnızca 3000 karakterden uzun sayfalarda. Bir kutuya yazı yazarken, video izlerken ya da kısa sayfalarda araya girmez.</p>
+      <p><b>Çok sık çıkarsa?</b> Sıklığı 3 dakikaya çek, hassasiyeti “çok eminse”ye al, karttaki zil düğmesiyle o siteyi sustur ya da menüden 1 saat ara ver. Beğenmediğin kart bir daha neredeyse hiç gelmez.</p>
+      <p><b>Recep İvedik videoları nerede?</b> Telifli klipler eklentiye gömülmedi. GIF tarzını açıp ücretsiz bir GIPHY ya da KLIPY anahtarı eklersen, sağlayıcının kendi kütüphanesinden gerçek mimler gelir. Kendi klip bağlantılarını da kart olarak ekleyebilirsin.</p>
+      <p><b>“Yarıladın” ve “Bitirdin” neden var?</b> Yarım kalan işi zihin bırakamaz (Zeigarnik etkisi); yarıda gelen küçük bir hatırlatma devam ettirir. Bir deneyimi en çok sonundan hatırlarız (Peak-End kuralı); metnin sonundaki tebrik, okumayı iyi bir anıyla kapatır.</p>
+      <p><b>Deneyime ne katıyor?</b> Eklentisiz hâlde koptuğun an fark edilmez ve sekme kapanır. RefleksDost'la o an üç saniye içinde görülür ve duruma özel küçük bir müdahale gelir: takıldıysan yöntem, sıkıldıysan mola, dağıldıysan nefes. Kontrol de hep sende.</p>
+      <p><b>Kim yaptı?</b> Bir “ince karar katmanı” ödevi olarak, Jev / System One haftasında geliştirildi. Kodu açık; GitHub'da inceleyebilir, kendi paketini ekleyip geliştirebilirsin.</p>
+    </div>
+  </section>
+
+  <!-- CTA: ürünün ilk ekranı zaten açık -->
+  <section class="cta">
+    <div class="cta-copy">
+      <h2>Tarzını seç, indir.</h2>
+      <p>Seçtiğin tarz burada önizlenir. Eklentiyi kurunca karşılama sayfasında aynı seçimi bir kez yapman yeterli.</p>
+    </div>
+    <div class="dialog" data-ui>
+      <div class="d-head"><img src="icon512.png" alt="" width="30" height="30" /><div><b>RefleksDost</b><small>Okurken sıkılınca yanında</small></div></div>
+      <div class="d-label">Tarzın</div>
+      <div class="d-chips" id="ctaChips">
+        <button aria-pressed="true" data-t="meme">Mim</button>
+        <button aria-pressed="true" data-t="hoca">Nasreddin Hoca</button>
+        <button aria-pressed="false" data-t="atasozu">Atasözü</button>
+        <button aria-pressed="false" data-t="alinti">Alıntı</button>
+        <button aria-pressed="false" data-t="mola">Mini mola</button>
+      </div>
+      <div class="d-label">Örnek kart</div>
+      <div class="d-sample" id="ctaSample"><img alt="" /><p></p></div>
+      <a class="d-btn" href="https://github.com/ParzivalSANN/refleksdost/releases/latest">Chrome için indir (zip)</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-name">RefleksDost</div>
+  <div class="foot-row">
+    <ul class="places">
+      <li><a href="https://github.com/ParzivalSANN/refleksdost">GitHub</a></li>
+      <li><a href="https://github.com/ParzivalSANN/refleksdost/releases/latest">İndir</a></li>
+      <li><a href="demo.html">Demo rapor</a></li>
+    </ul>
+    <div class="foot-links">
+      <div><h3>Proje</h3><a href="https://github.com/ParzivalSANN/refleksdost#readme">README</a><a href="https://github.com/ParzivalSANN/refleksdost/tree/main/test">Testler</a><a href="https://github.com/ParzivalSANN/refleksdost/tree/main/packs">Örnek paket</a></div>
+      <div><h3>Veri</h3><a href="https://github.com/ParzivalSANN/refleksdost/blob/main/extension/pool.json">İçerik havuzu</a><a href="https://github.com/bshmueli/ReactionGIF">ReactionGIF</a><a href="https://developers.giphy.com/">GIPHY API</a></div>
+      <div><h3>Lisanslar</h3><a href="https://googlefonts.github.io/noto-emoji-animation/">Noto Animated Emoji</a><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><a href="https://www.fontshare.com/fonts/erode">Erode yazı tipi</a></div>
+    </div>
+  </div>
+  <div class="legal"><span>Animasyonlu emojiler: Google Noto Animated Emoji, CC BY 4.0. Atasözleri ve fıkralar halk kültürüdür.</span><a href="#top">Başa dön ↑</a></div>
+</footer>
+
+<!-- Canlı kart: eklentinin oynatıcısıyla aynı görünüm -->
+<div class="rd-card" data-ui id="rdCard" role="dialog" aria-live="polite" hidden>
+  <div class="rd-head"><span class="rd-tag"><i></i><span id="rdTitle"></span></span><button id="rdClose" aria-label="Kapat"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="rd-body"><img id="rdEmoji" alt="" /><p id="rdText"></p><small id="rdSrc"></small></div>
+  <div class="rd-bar" id="rdBar"></div>
+</div>
+
+<script src="assets/core.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

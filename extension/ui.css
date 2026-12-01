@@ -1,0 +1,73 @@
+/* RefleksDost ortak arayüz dili: popup, stüdyo, karşılama ve oynatıcı */
+:root {
+  --bg: #121218;
+  --panel: #1a1a22;
+  --panel-2: #22222c;
+  --line: #2c2c38;
+  --fg: #f3f3f6;
+  --muted: #9d9daf;
+  --accent: #b18cff;
+  --accent-fg: #15121f;
+  --ok: #3ddc97;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--fg); font: 13.5px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: #cdb8ff; }
+[hidden] { display: none !important; }
+
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+.icon { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; color: var(--muted);
+  transition: background 120ms, color 120ms, transform 120ms; }
+.icon:hover { background: rgba(255,255,255,.08); color: var(--fg); }
+.icon:active { transform: scale(.92); }
+.icon.on { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--fg); transition: background 120ms, border-color 120ms; }
+.btn:hover { background: #2a2a36; border-color: #3a3a48; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.small { padding: 6px 10px; font-size: 12px; }
+.btn.danger:hover { border-color: #ff6b6b; color: #ffb1b1; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { position: relative; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px;
+  background: var(--panel-2); border: 1px solid var(--line); transition: background 120ms, border-color 120ms, color 120ms; user-select: none; }
+.chip:hover span { border-color: #44445a; }
+.chip input:checked + span { background: color-mix(in srgb, var(--accent) 20%, var(--panel-2)); border-color: var(--accent); color: #fff; }
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 11px; }
+.seg label { cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; padding: 6px 11px; border-radius: 8px; color: var(--muted); transition: background 120ms, color 120ms; }
+.seg input:checked + span { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); }
+
+.switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.switch input { position: absolute; opacity: 0; }
+.switch i { width: 34px; height: 20px; border-radius: 999px; background: #3a3a48; position: relative; transition: background 150ms; flex: none; }
+.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 150ms; }
+.switch input:checked + i { background: var(--ok); }
+.switch input:checked + i::after { transform: translateX(14px); }
+.switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.field { display: grid; gap: 6px; }
+.field > span { font-size: 12px; color: var(--muted); }
+input[type=text], input[type=password], select, textarea {
+  width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--fg); font: inherit; }
+textarea { resize: vertical; min-height: 70px; }
+
+.label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

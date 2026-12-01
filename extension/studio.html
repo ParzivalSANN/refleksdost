@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RefleksDost · Tarz Stüdyosu</title>
+<link rel="stylesheet" href="ui.css" />
+<style>
+  body { min-height: 100vh; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 28px 80px; }
+  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .top img { width: 44px; height: 44px; }
+  h1 { font: 700 28px/1.1 var(--display); letter-spacing: -.01em; }
+  .lead { color: var(--muted); max-width: 60ch; margin-bottom: 28px; }
+  nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; padding: 10px 0; margin-bottom: 18px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav a { padding: 7px 12px; border-radius: 9px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  nav a:hover { background: var(--panel); color: var(--fg); }
+
+  section { padding: 26px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 64px; }
+  section:last-child { border-bottom: 0; }
+  h2 { font: 650 18px/1.2 var(--display); margin-bottom: 4px; }
+  .desc { color: var(--muted); margin-bottom: 16px; max-width: 70ch; }
+  .rowx { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+
+  /* Kart editörü */
+  .editor { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .editor { grid-template-columns: 1fr; } }
+  .form { display: grid; gap: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; max-height: 132px; overflow: auto;
+    padding: 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
+  .emojis button { height: 38px; border-radius: 8px; font-size: 20px; }
+  .emojis button:hover { background: rgba(255,255,255,.08); }
+  .emojis button[aria-pressed=true] { background: color-mix(in srgb, var(--accent) 30%, transparent); outline: 1px solid var(--accent); }
+  .preview { position: sticky; top: 80px; display: grid; gap: 10px; }
+  .preview iframe { width: 340px; height: 300px; border: 0; border-radius: 20px; background: transparent; transition: height 160ms; }
+  .cards { display: grid; gap: 8px; margin-top: 18px; }
+  .ucard { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; border-left: 3px solid var(--c); }
+  .ucard .t { white-space: pre-line; }
+  .ucard .m { font-size: 12px; color: var(--muted); }
+  .ucard img { width: 32px; height: 32px; }
+  .empty { padding: 18px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; }
+
+  /* GIF */
+  .kw { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: center; }
+  .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .thumbs video, .thumbs img { width: 120px; height: 90px; object-fit: cover; border-radius: 10px; background: #000; }
+
+  /* İstatistik */
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c); }
+  .stat b { display: block; font: 700 26px/1 var(--display); margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { display: inline-flex; gap: 8px; align-items: center; padding: 6px 6px 6px 12px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: 12px;
+    background: #2a2a36; border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+  .legal p { color: var(--muted); max-width: 75ch; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img src="icons/icon128.png" alt="" /><h1>Tarz Stüdyosu</h1></div>
+  <p class="lead">RefleksDost sana hangi tonda seslensin? Hazır tarzları karıştır, kendi kartlarını yaz, sevdiğin GIF'leri bağla. Her şey bu cihazda kalır.</p>
+
+  <nav>
+    <a href="#tarz">Tarz &amp; davranış</a><a href="#kartlar">Kendi kartların</a><a href="#gif">GIF</a>
+    <a href="#paket">Paketler</a><a href="#istatistik">İstatistik</a><a href="#gizlilik">Gizlilik &amp; lisanslar</a>
+  </nav>
+
+  <section id="tarz">
+    <h2>Tarz &amp; davranış</h2>
+    <p class="desc">Birden fazla tarz seçersen havuz karışık gelir. 👍 verdiğin içerikler 3 kat sık, 👎 verdiklerin neredeyse hiç çıkmaz.</p>
+    <div class="chips" id="tarzlar"></div>
+    <div class="rowx" style="margin-top:20px">
+      <div class="field"><span>Hassasiyet: ne kadar emin olunca araya girsin?</span>
+        <div class="seg">
+          <label><input type="radio" name="hassasiyet" value="dusuk" /><span>Çok eminse</span></label>
+          <label><input type="radio" name="hassasiyet" value="orta" /><span>Dengeli</span></label>
+          <label><input type="radio" name="hassasiyet" value="yuksek" /><span>Hemen</span></label>
+        </div></div>
+      <div class="field"><span>Sıklık: iki içerik arası en az</span>
+        <div class="seg">
+          <label><input type="radio" name="siklik" value="az" /><span>3 dk</span></label>
+          <label><input type="radio" name="siklik" value="normal" /><span>1 dk</span></label>
+          <label><input type="radio" name="siklik" value="sik" /><span>20 sn</span></label>
+        </div></div>
+      <div class="field"><span>Ses</span><label class="switch"><input type="checkbox" id="ses" /><i></i> Kısa bildirim sesi ve video sesi</label></div>
+    </div>
+  </section>
+
+  <section id="kartlar">
+    <h2>Kendi kartların</h2>
+    <p class="desc">Kendi espirilerini, iç şakalarını ya da hocanın ünlü lafını yaz. Kartlar "✨ Kendi tarzım" seçiliyken havuza girer. Sağda canlı önizleme var.</p>
+    <div class="editor">
+      <form class="box form" id="cardForm" autocomplete="off">
+        <div class="two">
+          <label class="field"><span>Ne zaman çıksın?</span><select id="fDurum"></select></label>
+          <label class="field"><span>Kaynak / imza (isteğe bağlı)</span><input type="text" id="fKaynak" maxlength="80" placeholder="ör. Fizik hocamız" /></label>
+        </div>
+        <div class="field"><span>Emoji</span><div class="emojis" id="fEmojis" role="group" aria-label="Emoji seç"></div></div>
+        <label class="field"><span>Metin</span><textarea id="fMetin" maxlength="280" placeholder="ör. Bu paragrafı okuyan herkes bir çay hak eder."></textarea></label>
+        <label class="field"><span>Ya da GIF/video bağlantısı (https, isteğe bağlı)</span><input type="text" id="fSrc" placeholder="https://…/klip.mp4 veya .gif" /></label>
+        <div style="display:flex;gap:8px"><button class="btn primary" type="submit">＋ Kartı ekle</button><button class="btn" type="button" id="fRandom">🎲 Havuzdan örnek göster</button></div>
+      </form>
+      <div class="preview">
+        <span class="label">Önizleme</span>
+        <iframe id="preview" title="Kart önizleme"></iframe>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="gif">
+    <h2>GIF sağlayıcı</h2>
+    <p class="desc">Recep İvedik, Cem Yılmaz, Behzat Ç. gibi gerçek mimleri telif sorunu olmadan sağlayıcının kendi kütüphanesinden çeker. Ücretsiz bir API anahtarı yeterli. "🎬 GIF" tarzını açmayı unutma.</p>
+    <div class="box" style="display:grid;gap:14px">
+      <div class="rowx">
+        <div class="field"><span>Sağlayıcı</span>
+          <div class="seg">
+            <label><input type="radio" name="saglayici" value="giphy" /><span>GIPHY</span></label>
+            <label><input type="radio" name="saglayici" value="klipy" /><span>KLIPY</span></label>
+          </div></div>
+        <label class="field" style="flex:1;min-width:260px"><span id="keyLabel">API anahtarı</span><input type="password" id="gifKey" placeholder="anahtarı yapıştır" /></label>
+      </div>
+      <p class="muted" id="keyHelp" style="font-size:12.5px"></p>
+      <div class="field"><span>Her durum için arama kelimeleri (virgülle ayır, boş bırakırsan varsayılan tepki kategorileri kullanılır)</span>
+        <div id="kws" style="display:grid;gap:8px"></div></div>
+      <div><button class="btn" id="gifTest">🔎 Test et</button> <span id="gifTestOut" class="muted"></span></div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+  </section>
+
+  <section id="paket">
+    <h2>Paketler</h2>
+    <p class="desc">Kartlarını bir JSON paketi olarak dışa aktar, arkadaşına gönder. Gelen paketi içe aktarınca "✨ Kendi tarzım"a eklenir.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn" id="export">⬇ Kartlarımı dışa aktar</button>
+      <label class="btn" style="cursor:pointer">⬆ Paket içe aktar<input type="file" id="import" accept=".json,application/json" hidden /></label>
+      <button class="btn danger" id="clearPack">Yüklü paketi kaldır</button>
+      <span class="muted" id="packInfo"></span>
+    </div>
+  </section>
+
+  <section id="istatistik">
+    <h2>İstatistik</h2>
+    <p class="desc">RefleksDost seni hangi hâllerde yakaladı? Sayılar yalnızca bu cihazda tutulur.</p>
+    <div class="stats" id="stats"></div>
+    <div style="margin-top:18px"><span class="label">Susturulan siteler</span><div class="list" id="muted" style="margin-top:8px"></div></div>
+    <div style="margin-top:18px;display:flex;gap:8px"><button class="btn small danger" id="resetRatings">👍/👎 tercihlerini sıfırla</button><button class="btn small danger" id="resetStats">İstatistiği sıfırla</button></div>
+  </section>
+
+  <section id="gizlilik" class="legal">
+    <h2>Gizlilik &amp; lisanslar</h2>
+    <p>RefleksDost okuduğun metni <b>okumaz ve hiçbir yere göndermez</b>. Yalnızca sayfadaki davranış sinyallerini (hareketsizlik, kaydırma, sekme değişimi gibi) cihazında sayar. Karar tamamen yerelde verilir; yapay zekâ sunucusu ya da LLM çağrısı yoktur.</p>
+    <p>Ağ isteği yalnızca "🎬 GIF" tarzı açıksa yapılır: arama kelimesi (ör. "confused") seçtiğin sağlayıcıya (GIPHY / KLIPY) gönderilir ve sonuçlar 24 saat önbellekte tutulur.</p>
+    <p>Animasyonlu emojiler: <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Google Noto Animated Emoji</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (boyutları küçültüldü). Varsayılan GIF sorguları <a href="https://github.com/bshmueli/ReactionGIF" target="_blank" rel="noopener">ReactionGIF</a> (Shmueli vd., ACL 2021) tepki kategorilerinden türetildi. Atasözleri ve Nasreddin Hoca fıkraları halk kültürüdür; fıkra anlatımları özgündür.</p>
+  </section>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+<script src="core.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

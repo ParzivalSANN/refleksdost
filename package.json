@@ -1,11 +1,15 @@
 {
   "name": "refleksdost",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Okuma sıkılma algılayıcı Chrome eklentisi (System One karar katmanı)",
   "scripts": {
     "test": "node test/decide.test.js",
-    "e2e": "node test/e2e.js"
+    "e2e": "node test/e2e.js",
+    "site": "node -e \"const fs=require('fs');fs.cpSync('extension/core.js','docs/assets/core.js');fs.cpSync('extension/pool.json','docs/assets/pool.json');fs.cpSync('extension/anim','docs/assets/anim',{recursive:true})\"",
+    "zip": "powershell -NoProfile -Command Compress-Archive -Path extension/* -DestinationPath dist/refleksdost.zip -Force"
   },
-  "devDependencies": { "playwright-core": "^1.65.1" }
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
 }

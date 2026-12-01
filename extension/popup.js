@@ -1,83 +1,87 @@
-const ADLAR = {
-  beyin_yandi_anlamadi: ["🤯", "Anlamadı"],
-  uyukluyor_sikildi: ["😴", "Sıkıldı"],
-  panik_odak_kaybi: ["😵‍💫", "Odak kaybı"],
-  harika_gidiyor_tebrik: ["🎉", "Bitirdi"]
-};
-const DURUMLAR = Object.keys(ADLAR);
-const TIPLER = ["video", "gif", "metin"];
+const { DURUMLAR, TARZLAR, VARSAYILAN_TARZLAR, emojiKod } = self.RD;
 const $ = (id) => document.getElementById(id);
 const say = (t) => ($("feedback").textContent = t);
+const set = (o) => chrome.storage.local.set(o);
 
-chrome.storage.local.get(["enabled", "tarz", "siklik", "ses", "giphyKey", "giphyKelime", "userPack"], (st) => {
+// Tarz çipleri (çoklu seçim)
+for (const [k, t] of Object.entries(TARZLAR)) {
+  $("tarzlar").insertAdjacentHTML("beforeend",
+    `<label class="chip"><input type="checkbox" value="${k}" /><span>${t.emoji} ${t.ad}</span></label>`);
+}
+// Elle tetikleme düğmeleri
+for (const [k, d] of Object.entries(DURUMLAR)) {
+  $("triggers").insertAdjacentHTML("beforeend",
+    `<button class="trig" data-etiket="${k}" style="--c:${d.renk}" title="${d.baslik}"><img src="anim/${emojiKod(d.emoji)}.webp" alt="" />${d.ad}</button>`);
+}
+
+chrome.storage.local.get(["enabled", "tarzlar", "siklik", "ses", "snoozeUntil", "gifKeys", "gifSaglayici"], (st) => {
   $("enabled").checked = st.enabled !== false;
   $("ses").checked = st.ses !== false;
-  document.querySelector(`[name=tarz][value=${st.tarz || "karisik"}]`).checked = true;
+  const secili = st.tarzlar && st.tarzlar.length ? st.tarzlar : VARSAYILAN_TARZLAR;
+  document.querySelectorAll("#tarzlar input").forEach((i) => (i.checked = secili.includes(i.value)));
   document.querySelector(`[name=siklik][value=${st.siklik || "normal"}]`).checked = true;
-  $("giphyKey").value = st.giphyKey || "";
-  $("giphyKelime").value = st.giphyKelime || "";
-  if (st.userPack) $("packInfo").textContent = `Yüklü paket: ${st.userPack.length} içerik`;
+  renderSnooze(st.snoozeUntil || 0);
 });
 
-$("enabled").onchange = (e) => chrome.storage.local.set({ enabled: e.target.checked });
-$("ses").onchange = (e) => chrome.storage.local.set({ ses: e.target.checked });
-$("giphyKey").onchange = (e) => chrome.storage.local.set({ giphyKey: e.target.value.trim() });
-$("giphyKelime").onchange = (e) => chrome.storage.local.set({ giphyKelime: e.target.value.trim() });
-document.querySelectorAll("[name=tarz]").forEach((r) => (r.onchange = () => {
-  chrome.storage.local.set({ tarz: r.value });
-  if (r.value === "giphy" && !$("giphyKey").value) { $("giphyKey").closest("details").open = true; say("GIPHY için aşağıya anahtar ekle."); }
-}));
-document.querySelectorAll("[name=siklik]").forEach((r) => (r.onchange = () => chrome.storage.local.set({ siklik: r.value })));
-$("unmuteSites").onclick = () => { chrome.storage.local.set({ mutedSites: [] }); say("Tüm siteler yeniden açık."); };
-
-// Paket içe aktarma: güvenilmeyen girdi -> sadece bilinen alanları al
-$("pack").onchange = async (e) => {
-  try {
-    const raw = JSON.parse(await e.target.files[0].text());
-    const list = (Array.isArray(raw) ? raw : raw.items || [])
-      .filter((i) => DURUMLAR.includes(i.durum) && TIPLER.includes(i.tip))
-      .filter((i) => i.tip === "metin" ? typeof i.metin === "string" : /^https:\/\//.test(i.src || ""))
-      .slice(0, 500)
-      .map((i, k) => ({
-        id: "pack_" + (i.id || k), durum: i.durum, tarz: "paketim", tip: i.tip,
-        src: i.src, metin: String(i.metin || "").slice(0, 200), emoji: String(i.emoji || "").slice(0, 8),
-        kaynak: String(i.kaynak || "").slice(0, 80)
-      }));
-    if (!list.length) throw new Error("geçerli içerik yok");
-    await chrome.storage.local.set({ userPack: list, tarz: "paketim" });
-    document.querySelector("[name=tarz][value=paketim]").checked = true;
-    $("packInfo").textContent = `Yüklü paket: ${list.length} içerik`;
-    say(`${list.length} içerik yüklendi, tarz: Paketim`);
-  } catch (err) {
-    say("Paket okunamadı: " + err.message);
+$("enabled").onchange = (e) => set({ enabled: e.target.checked });
+$("ses").onchange = (e) => set({ ses: e.target.checked });
+document.querySelectorAll("[name=siklik]").forEach((r) => (r.onchange = () => set({ siklik: r.value })));
+$("tarzlar").onchange = async (e) => {
+  const tarzlar = [...document.querySelectorAll("#tarzlar input:checked")].map((i) => i.value);
+  if (!tarzlar.length) { e.target.checked = true; say("En az bir tarz seçili kalmalı."); return; }
+  set({ tarzlar });
+  if (e.target.value === "gif" && e.target.checked) {
+    const { gifKeys = {}, gifSaglayici = "giphy" } = await chrome.storage.local.get(["gifKeys", "gifSaglayici"]);
+    if (!gifKeys[gifSaglayici]) say("GIF için Stüdyo'dan ücretsiz API anahtarı ekle →");
+  }
+  if (e.target.value === "benim" && e.target.checked) {
+    const { userCards = [], userPack = [] } = await chrome.storage.local.get(["userCards", "userPack"]);
+    if (!userCards.length && !userPack.length) say("Stüdyo'da kendi kartlarını yaz →");
   }
 };
+
+function renderSnooze(until) {
+  const on = until > Date.now();
+  $("snoozeText").textContent = on
+    ? `Ara verildi, ${new Date(until).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}'e kadar sessiz.`
+    : "Toplantıdasın ya da ders anlatıyorsun?";
+  $("snooze").textContent = on ? "▶ Devam et" : "⏸ 1 saat ara";
+  $("snooze").onclick = () => {
+    const v = on ? 0 : Date.now() + 3600000;
+    set({ snoozeUntil: v });
+    renderSnooze(v);
+  };
+}
+
+$("studio").onclick = () => chrome.runtime.openOptionsPage();
 
 function render(st) {
   if (!st || !st.skor) return;
-  const best = st.karar;
-  $("skorlar").innerHTML = "";
-  for (const k of DURUMLAR) {
+  const esik = st.esik || 0.7;
+  $("skorlar").textContent = "";
+  for (const [k, d] of Object.entries(DURUMLAR)) {
     const p = Math.round((st.skor[k] || 0) * 100);
-    const row = document.createElement("div");
-    row.className = "row" + (k === best ? " win" : "");
-    row.title = ADLAR[k][1];
-    row.innerHTML = `<span>${ADLAR[k][0]}</span><div class="meter"><i style="width:${p}%"></i></div><span class="pct">${p}%</span>`;
-    $("skorlar").appendChild(row);
+    $("skorlar").insertAdjacentHTML("beforeend",
+      `<div class="row${k === st.karar ? " win" : ""}" style="--c:${d.renk}">
+        <span>${d.emoji}</span><span>${d.ad}</span>
+        <div class="track"><b style="width:${p}%"></b><span class="esik" style="left:${esik * 100}%"></span></div>
+        <span class="pct">${p}%</span></div>`);
   }
-  $("verdict").textContent = best
-    ? `Karar: ${ADLAR[best][1]} → içerik patlatılıyor`
-    : "Karar: sus (hiçbir skor %70 eşiğini geçmedi)";
+  $("verdict").innerHTML = st.karar
+    ? `Karar: <b>${DURUMLAR[st.karar].ad}</b> → havuzdan içerik seçildi`
+    : `Karar: <b>sus</b> · hiçbir skor %${Math.round(esik * 100)} eşiğini geçmedi`;
 }
 const refresh = () => chrome.runtime.sendMessage({ type: "get_status" }, (st) => { void chrome.runtime.lastError; render(st); });
 refresh();
 setInterval(refresh, 1000);
 
-document.querySelectorAll("[data-etiket]").forEach((btn) => (btn.onclick = async () => {
+$("triggers").onclick = async (e) => {
+  const btn = e.target.closest("[data-etiket]");
+  if (!btn) return;
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   say("Gönderiliyor…");
   chrome.runtime.sendMessage({ type: "manual_trigger", etiket: btn.dataset.etiket, tabId: tab && tab.id }, (r) => {
     void chrome.runtime.lastError;
-    say(r && r.ok ? "Gösterildi ✓" : "Bu sekmede çalışmaz (chrome:// veya mağaza sayfası). Normal bir site aç.");
+    say(r && r.ok ? "Gösterildi ✓" : "Bu sekmede çalışmaz. Normal bir web sitesi aç.");
   });
-}));
+};
