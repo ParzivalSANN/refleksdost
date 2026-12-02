@@ -135,7 +135,7 @@ UX kararları:
 - **İlk dakika:** Karşılama sayfası tarz seçtirir ve her durumu güvenle denettirir.
 
 ### 4. Yapay zekâ ve kaynak beyanı
-> ✍️ *Bu bölümü teslimden önce kendi deneyiminle güncelle.*
+Proje fikri hocamızla beraber çıkan bir fikir olarak çıktı , yapay zeka sadece projeyi geliştirirken kodlamada ve uzantı geliştirilmesinde kullanıldı.
 
 - **Claude Code (Anthropic):** Şunlarda kullanıldı:
   - v1'deki sunucu bağımlılığının kaldırılması
