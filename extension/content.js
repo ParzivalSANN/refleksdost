@@ -10,16 +10,11 @@ if (!window.__refleksDostLoaded) {
   let anchorY = scrollY;
   let sameSpotSince = Date.now();
   let lastY = scrollY;
-  let winStartAt = Date.now();
-  let winStartY = scrollY;
   let fastScroll = false;
   let flingUntil = 0;
   let backScrolls = [];
   let selections = [];
   let circles = [];
-  let lastMouse = null;
-  let prevAngle = null;
-  let accAngle = 0;
   let focusMs = 0;
   let halfShown = false;
   let endShown = false;
@@ -27,6 +22,13 @@ if (!window.__refleksDostLoaded) {
 
   const mark = () => (lastActivityAt = Date.now());
   ["keydown", "mousedown", "touchstart", "wheel"].forEach((e) => addEventListener(e, mark, { passive: true }));
+  // Kaydırmayı kullanıcı mı başlattı? (tekerlek, dokunma, tuş, kaydırma çubuğu sürükleme)
+  let userScrollAt = 0;
+  const userScroll = () => (userScrollAt = Date.now());
+  ["wheel", "touchmove", "keydown", "mousedown"].forEach((e) => addEventListener(e, userScroll, { passive: true, capture: true }));
+
+  const scrollTr = self.RD.createScrollTracker();
+  const circleTr = self.RD.createCircleTracker();
 
   addEventListener("scroll", () => {
     const now = Date.now();
@@ -35,9 +37,8 @@ if (!window.__refleksDostLoaded) {
     if (Math.abs(y - anchorY) > 300) { anchorY = y; sameSpotSince = now; }
     if (lastY - y > 200 && now > flingUntil) backScrolls.push(now); // yukarı dönüp tekrar okuma
     if (Math.abs(y - lastY) > 200) lastY = y;
-    if (now - winStartAt > 600) { winStartAt = now; winStartY = y; }
-    else if (Math.abs(y - winStartY) >= 1600) {
-      fastScroll = true; winStartAt = now; winStartY = y;
+    if (scrollTr(y, now, now - userScrollAt < 1200)) {
+      fastScroll = true;
       backScrolls = []; flingUntil = now + 2000; // savrulma tekrar okuma değildir
     }
   }, { passive: true });
@@ -50,23 +51,8 @@ if (!window.__refleksDostLoaded) {
 
   // Fareyle daire çizmek: "anlamadım" jesti
   addEventListener("mousemove", (e) => {
-    const now = Date.now();
     mark();
-    if (!lastMouse || now - lastMouse.t > 800) {
-      lastMouse = { x: e.clientX, y: e.clientY, t: now }; prevAngle = null; accAngle = 0; return;
-    }
-    const dx = e.clientX - lastMouse.x, dy = e.clientY - lastMouse.y;
-    if (Math.hypot(dx, dy) < 6) return;
-    const a = Math.atan2(dy, dx);
-    if (prevAngle !== null) {
-      let d = a - prevAngle;
-      if (d > Math.PI) d -= 2 * Math.PI;
-      if (d < -Math.PI) d += 2 * Math.PI;
-      accAngle += d;
-      if (Math.abs(accAngle) >= 2 * Math.PI) { circles.push(now); accAngle = 0; }
-    }
-    prevAngle = a;
-    lastMouse = { x: e.clientX, y: e.clientY, t: now };
+    if (circleTr(e.clientX, e.clientY, Date.now())) circles.push(Date.now());
   }, { passive: true });
 
   const mediaPlaying = () => [...document.querySelectorAll("video, audio")].some((m) => !m.paused && !m.ended && m.readyState > 2);
@@ -86,6 +72,8 @@ if (!window.__refleksDostLoaded) {
   function show(etiket, item, ses, auto) {
     close();
     // Kutlama bayrakları yalnızca otomatik tetiklemede: elle denemek gerçek kutlamayı yemesin
+    // Kartı doğuran jest harcanır: aynı daireler/geri dönüşler ikinci bir kart üretmesin
+    if (etiket === "beyin_yandi_anlamadi") { circles = []; backScrolls = []; selections = []; sameSpotSince = Date.now(); }
     if (auto && etiket === "yari_yol") halfShown = true;
     if (auto && etiket === "harika_gidiyor_tebrik") endShown = halfShown = true;
     const url = new URL(chrome.runtime.getURL("player.html"));
@@ -139,7 +127,8 @@ if (!window.__refleksDostLoaded) {
       half_shown: halfShown,
       end_shown: endShown,
       focus_seconds: Math.floor(focusMs / 1000),
-      reading_page: readingPage && !document.getElementById(IFRAME_ID),
+      reading_page: readingPage,
+      card_open: !!document.getElementById(IFRAME_ID),
       typing: typing()
     };
     fastScroll = false;

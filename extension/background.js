@@ -77,7 +77,7 @@ async function sendShow(tabId, durum, auto = false) {
   } catch (_) {
     try {
       // Eklenti kurulmadan önce açık olan sekmeler için
-      await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+      await chrome.scripting.executeScript({ target: { tabId }, files: ["core.js", "content.js"] });
       await chrome.tabs.sendMessage(tabId, msg);
     } catch (err) {
       return false;
@@ -89,16 +89,20 @@ async function sendShow(tabId, durum, auto = false) {
   return true;
 }
 
+// Otomatik gösterim. Gösteremezse nedenini döndürür (popup kullanıcıya söyler).
 async function autoTrigger(tabId, durum, host) {
   const st = await chrome.storage.local.get(["enabled", "siklik", "mutedSites", "snoozeUntil"]);
-  if (st.enabled === false || Date.now() < (st.snoozeUntil || 0)) return;
-  if ((st.mutedSites || []).includes(host)) return;
+  if (st.enabled === false) return { engel: "kapali" };
+  if (Date.now() < (st.snoozeUntil || 0)) return { engel: "ara" };
+  if ((st.mutedSites || []).includes(host)) return { engel: "susturuldu", host };
   const { lastTriggerAt = 0 } = await chrome.storage.session.get("lastTriggerAt");
   // İlerleme kutlamaları (yarıladın / bitirdin) bekleme süresine takılmaz: kaçarsa an geçer.
   const kutlama = durum === "yari_yol" || durum === "harika_gidiyor_tebrik";
-  if (!kutlama && Date.now() - lastTriggerAt < SIKLIK_MS[st.siklik || "normal"]) return;
+  const kalan = SIKLIK_MS[st.siklik || "normal"] - (Date.now() - lastTriggerAt);
+  if (!kutlama && kalan > 0) return { engel: "bekleme", sn: Math.ceil(kalan / 1000) };
   await chrome.storage.session.set({ lastTriggerAt: Date.now() });
   await sendShow(tabId, durum, true);
+  return { engel: null };
 }
 
 let esik = HASSASIYET.orta;
@@ -114,9 +118,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     latestStatus.skor = skor;
     latestStatus.karar = etiket;
     latestStatus.esik = esik;
-    if (etiket && msg.summary.reading_page && !msg.summary.typing) {
-      autoTrigger(sender.tab.id, etiket, new URL(sender.url).hostname);
-    }
+    const sm = msg.summary;
+    if (!etiket) latestStatus.engel = null;
+    else if (sm.card_open) latestStatus.engel = { engel: "kart_acik" };
+    else if (!sm.reading_page) latestStatus.engel = { engel: "kisa_sayfa" };
+    else if (sm.typing) latestStatus.engel = { engel: "yaziyor" };
+    else autoTrigger(sender.tab.id, etiket, new URL(sender.url).hostname).then((r) => (latestStatus.engel = r.engel ? r : null));
     return false;
   }
   if (msg.type === "get_status") {

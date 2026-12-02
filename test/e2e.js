@@ -28,7 +28,8 @@ const shot = (p, name, opts = {}) => p.screenshot({ path: path.join(SHOTS, name)
     headless: false,
     viewport: { width: 1280, height: 760 },
     recordVideo: process.env.RECORD ? { dir: path.join(ROOT, "docs", "raw"), size: { width: 1280, height: 760 } } : undefined,
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--autoplay-policy=no-user-gesture-required"]
+    // Görünür pencere için: SHOW=1 npm run e2e
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--autoplay-policy=no-user-gesture-required", ...(process.env.SHOW ? [] : ["--headless=new"])]
   });
   const sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
   const extId = new URL(sw.url()).host;
@@ -66,6 +67,12 @@ const shot = (p, name, opts = {}) => p.screenshot({ path: path.join(SHOTS, name)
   const closeCard = async () => { await frame().locator("#close").click(); await page.waitForSelector("#refleksdost-player", { state: "detached" }); };
   const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0].id);
   const status = () => sw.evaluate(() => latestStatus);
+  // Kart sayfaya eklenince arka plan lastEtiket'i biraz sonra günceller: beklenen etikete dönene kadar bekle
+  const etiketOlsun = async (beklenen) => {
+    let son;
+    for (let i = 0; i < 30; i++) { son = (await status()).lastEtiket; if (son === beklenen) return; await page.waitForTimeout(100); }
+    assert.strictEqual(son, beklenen);
+  };
 
   await sw.evaluate(() => chrome.storage.local.set({ tarzlar: ["mola"], siklik: "sik", ses: false }));
   assert(await sw.evaluate((id) => sendShow(id, "panik_odak_kaybi"), tabId), "elle tetikleme başarısız");
@@ -91,10 +98,10 @@ const shot = (p, name, opts = {}) => p.screenshot({ path: path.join(SHOTS, name)
   await shot(page, "kart-hoca.png");
   const shownId = await sw.evaluate(async () => (await chrome.storage.local.get("lastId")).lastId);
   await frame().locator("#down").click();
-  await page.waitForTimeout(500);
-  const ratings = await sw.evaluate(async () => (await chrome.storage.local.get("ratings")).ratings);
+  let ratings = {};
+  for (let i = 0; i < 30 && ratings[shownId] !== -1; i++) { await page.waitForTimeout(100); ratings = (await sw.evaluate(async () => (await chrome.storage.local.get("ratings")).ratings)) || {}; }
   assert.strictEqual(ratings[shownId], -1, "👎 kaydedilmedi");
-  assert.strictEqual(await visible(), 0, "👎 kartı kapatmadı");
+  await page.waitForSelector("#refleksdost-player", { state: "detached", timeout: 3000 }).catch(() => assert.fail("👎 kartı kapatmadı"));
   step("👎 kaydedildi ve kart kapandı");
 
   /* 4) GIF yolu (ağsız): sağlayıcı önbelleğini doldur, GIF tarzıyla göster */
@@ -117,19 +124,30 @@ const shot = (p, name, opts = {}) => p.screenshot({ path: path.join(SHOTS, name)
   await page.mouse.move(600, 400);
   for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, i % 2 ? -2500 : 2500); await page.waitForTimeout(60); }
   await page.waitForSelector("#refleksdost-player", { timeout: 8000 });
-  assert.strictEqual((await status()).lastEtiket, "panik_odak_kaybi");
+  await etiketOlsun("panik_odak_kaybi");
   await frame().locator(".quote").waitFor();
   await page.waitForTimeout(700);
   await shot(page, "oto-panik.png");
   await closeCard();
   step("otomatik: hızlı kaydırma -> odak kaybı");
 
+  /* 5b) Otomatik: fareyle iki daire -> anlamadım (beklemeden) */
+  // savrulmanın kuyruğu (yumuşak kaydırma) bitene, panik skoru sıfırlanana kadar bekle
+  for (let i = 0; i < 20 && ((await status()).skor || {}).panik_odak_kaybi > 0; i++) await page.waitForTimeout(1000);
+  await page.waitForTimeout(500);
+  await sw.evaluate(() => chrome.storage.session.set({ lastTriggerAt: 0 }));
+  for (let tur = 0; tur < 2; tur++)
+    for (let a = 0; a <= 360; a += 15) await page.mouse.move(500 + 70 * Math.cos((a * Math.PI) / 180), 380 + 70 * Math.sin((a * Math.PI) / 180), { steps: 2 });
+  await etiketOlsun("beyin_yandi_anlamadi");
+  await closeCard();
+  step("otomatik: fareyle 2 daire -> anlamadım");
+
   /* 6) Otomatik: hareketsizlik -> sıkıldı */
   await page.waitForTimeout(3500); // kaydırmanın son özetini boşa çıkar
   await sw.evaluate(() => chrome.storage.session.set({ lastTriggerAt: 0 }));
   step("~50 sn hareketsiz bekleniyor…");
   await page.waitForSelector("#refleksdost-player", { timeout: 75000 });
-  assert.strictEqual((await status()).lastEtiket, "uyukluyor_sikildi");
+  await etiketOlsun("uyukluyor_sikildi");
   await frame().locator(".quote").waitFor();
   await page.waitForTimeout(700);
   await shot(page, "oto-sikildi.png");
@@ -139,7 +157,7 @@ const shot = (p, name, opts = {}) => p.screenshot({ path: path.join(SHOTS, name)
   /* 7) Otomatik: yarıladın (bekleme süresine takılmaz) -> bitirdin */
   await page.evaluate(() => scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * 0.52));
   await page.waitForSelector("#refleksdost-player", { timeout: 8000 });
-  assert.strictEqual((await status()).lastEtiket, "yari_yol");
+  await etiketOlsun("yari_yol");
   step("otomatik: yarıladın");
   await frame().locator(".quote").waitFor();
   await page.waitForTimeout(700);
@@ -148,7 +166,7 @@ const shot = (p, name, opts = {}) => p.screenshot({ path: path.join(SHOTS, name)
   await page.waitForTimeout(400);
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForSelector("#refleksdost-player", { timeout: 30000 });
-  assert.strictEqual((await status()).lastEtiket, "harika_gidiyor_tebrik");
+  await etiketOlsun("harika_gidiyor_tebrik");
   await frame().locator(".quote").waitFor();
   await page.waitForTimeout(700);
   await shot(page, "oto-bitirdi.png");
@@ -156,8 +174,9 @@ const shot = (p, name, opts = {}) => p.screenshot({ path: path.join(SHOTS, name)
 
   /* 8) 🔕 bu sitede sustur */
   await frame().locator("#mute").click();
-  await page.waitForTimeout(500);
-  assert.deepStrictEqual(await sw.evaluate(async () => (await chrome.storage.local.get("mutedSites")).mutedSites), ["localhost"]);
+  let muted;
+  for (let i = 0; i < 30 && !muted; i++) { await page.waitForTimeout(100); muted = await sw.evaluate(async () => (await chrome.storage.local.get("mutedSites")).mutedSites); }
+  assert.deepStrictEqual(muted, ["localhost"]);
   step("site susturuldu");
 
   /* 9) Popup: canlı skorlar */

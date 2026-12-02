@@ -72,33 +72,25 @@
 
   /* ---------- Canlı karar motoru: eklentideki content.js'nin sadeleştirilmiş eşi ---------- */
   let lastAct = Date.now(), anchorY = scrollY, spotSince = Date.now(), lastY = scrollY;
-  let winAt = Date.now(), winY = scrollY, fast = false, flingUntil = 0;
+  let fast = false, flingUntil = 0;
+  const scrollTr = window.RD.createScrollTracker(), circleTr = window.RD.createCircleTracker();
   let backs = [], circles = [], sels = [], switches = [];
-  let mouse = null, prevA = null, acc = 0, focusMs = 0, halfShown = false, endShown = false, lastShow = 0;
+  let focusMs = 0, halfShown = false, endShown = false, lastShow = 0;
   const loadedAt = Date.now();
   const mark = () => (lastAct = Date.now());
   ["keydown", "mousedown", "touchstart", "wheel"].forEach((e) => addEventListener(e, mark, { passive: true }));
+  let userScrollAt = 0;
+  ["wheel", "touchmove", "keydown", "mousedown"].forEach((e) => addEventListener(e, () => (userScrollAt = Date.now()), { passive: true, capture: true }));
   addEventListener("scroll", () => {
     const now = Date.now(), y = scrollY;
     mark();
     if (Math.abs(y - anchorY) > 300) { anchorY = y; spotSince = now; }
     if (lastY - y > 200 && now > flingUntil) backs.push(now);
     if (Math.abs(y - lastY) > 200) lastY = y;
-    if (now - winAt > 600) { winAt = now; winY = y; }
-    else if (Math.abs(y - winY) >= 1600) { fast = true; winAt = now; winY = y; backs = []; flingUntil = now + 2000; }
+    if (scrollTr(y, now, now - userScrollAt < 1200)) { fast = true; backs = []; flingUntil = now + 2000; }
   }, { passive: true });
   addEventListener("mouseup", () => { const t = String(getSelection() || "").trim(); if (t.length >= 3 && t.length <= 200) sels.push(Date.now()); }, { passive: true });
-  addEventListener("mousemove", (e) => {
-    const now = Date.now();
-    mark();
-    if (!mouse || now - mouse.t > 800) { mouse = { x: e.clientX, y: e.clientY, t: now }; prevA = null; acc = 0; return; }
-    const dx = e.clientX - mouse.x, dy = e.clientY - mouse.y;
-    if (Math.hypot(dx, dy) < 6) return;
-    const a = Math.atan2(dy, dx);
-    if (prevA !== null) { let d = a - prevA; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; acc += d; if (Math.abs(acc) >= 2 * Math.PI) { circles.push(now); acc = 0; } }
-    prevA = a;
-    mouse = { x: e.clientX, y: e.clientY, t: now };
-  }, { passive: true });
+  addEventListener("mousemove", (e) => { mark(); if (circleTr(e.clientX, e.clientY, Date.now())) circles.push(Date.now()); }, { passive: true });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) switches.push(Date.now()); });
 
   const rows = [...document.querySelectorAll(".row.s")];
@@ -136,6 +128,7 @@
     const kutlama = etiket === "yari_yol" || etiket === "harika_gidiyor_tebrik";
     const card = $("rdCard");
     if (etiket && card.hidden && now - loadedAt > 8000 && (kutlama || now - lastShow > 40000)) {
+      if (etiket === "beyin_yandi_anlamadi") { circles = []; backs = []; sels = []; spotSince = Date.now(); } // jest harcanır
       if (etiket === "yari_yol") halfShown = true;
       if (etiket === "harika_gidiyor_tebrik") endShown = halfShown = true;
       show(etiket);

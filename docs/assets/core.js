@@ -40,9 +40,12 @@
       harika_gidiyor_tebrik: !s.end_shown && s.read_progress >= 0.95 && s.focus_seconds >= 90 ? 1 : 0,
       yari_yol: !s.half_shown && s.read_progress >= 0.45 && s.read_progress <= 0.7 && s.focus_seconds >= 60 ? 0.9 : 0,
       panik_odak_kaybi: clamp(s.tab_switches_10s / 5 + (s.fast_scroll ? 0.8 : 0)),
-      beyin_yandi_anlamadi:
-        clamp(s.same_spot_seconds / 30) *
-        clamp((s.mouse_circles_30s + s.back_scrolls_30s + 0.5 * (s.selections_30s || 0)) / 1.4),
+      // Takılma: aynı yerde ~20 sn + bir jest; ya da bilinçli "anlamadım" jesti olarak arka arkaya 2 daire
+      beyin_yandi_anlamadi: Math.max(
+        clamp(s.same_spot_seconds / 20) *
+          clamp((s.mouse_circles_30s + s.back_scrolls_30s + 0.5 * (s.selections_30s || 0)) / 1.4),
+        s.mouse_circles_30s >= 2 ? 0.85 : 0
+      ),
       uyukluyor_sikildi: s.media_playing ? 0 : clamp((s.idle_seconds - 20) / 40)
     };
     let etiket = null, best = 0;
@@ -111,11 +114,58 @@
       }));
   }
 
+  // --- Sinyal algılayıcıları (content.js ve tanıtım sayfası aynı kodu kullanır) ---
+
+  // Daire jesti: hareket yönünün toplam dönüşü ~%85 tura ulaşınca true döner (insanlar daireyi tam kapatmaz).
+  // Eğri küçük adımlarla döner; tek adımda ~60°'den büyük dönüş bir köşedir (daireye giriş, zikzak, sallama):
+  // birikim orada sıfırdan başlar. 800 ms duraklama jesti bitirir.
+  function createCircleTracker({ minStep = 6, gapMs = 800, turn = 0.85, corner = 1.05 } = {}) {
+    let last = null, prevA = null, acc = 0;
+    return function feed(x, y, t) {
+      if (!last || t - last.t > gapMs) { last = { x, y, t }; prevA = null; acc = 0; return false; }
+      if (Math.hypot(x - last.x, y - last.y) < minStep) return false;
+      const a = Math.atan2(y - last.y, x - last.x);
+      let done = false;
+      if (prevA !== null) {
+        let d = a - prevA;
+        if (d > Math.PI) d -= 2 * Math.PI;
+        if (d < -Math.PI) d += 2 * Math.PI;
+        acc = Math.abs(d) > corner ? 0 : acc + d;
+        if (Math.abs(acc) >= 2 * Math.PI * turn) { done = true; acc = 0; }
+      }
+      prevA = a;
+      last = { x, y, t };
+      return done;
+    };
+  }
+
+  // Hızlı/savrulan kaydırma: son 1 sn'de gidilen TOPLAM yol (yön fark etmez) ya da
+  // kısa sürede çok sayıda aşağı-yukarı yön değişimi. Net yer değiştirmeye bakmaz.
+  // kullanici=false: sayfanın kendi kaydırması (görsel yüklenince sabitleme, programatik kaydırma) sayılmaz.
+  function createScrollTracker({ windowMs = 1000, fastPx = 1200, flips = 3 } = {}) {
+    let ev = [], fl = [], lastY = null, lastDir = 0;
+    return function feed(y, t, kullanici = true) {
+      if (lastY === null || !kullanici) { lastY = y; return false; }
+      const dy = y - lastY;
+      lastY = y;
+      if (!dy) return false;
+      const dir = Math.sign(dy);
+      if (lastDir && dir !== lastDir) fl.push(t);
+      lastDir = dir;
+      ev.push([t, Math.abs(dy)]);
+      ev = ev.filter((e) => t - e[0] <= windowMs);
+      fl = fl.filter((f) => t - f <= windowMs * 1.5);
+      const yol = ev.reduce((s, e) => s + e[1], 0);
+      if (yol >= fastPx || (fl.length >= flips && yol >= fastPx / 3)) { ev = []; fl = []; return true; }
+      return false;
+    };
+  }
+
   // Emoji -> Noto animasyon dosya adı (ör. 😵‍💫 -> 1f635_200d_1f4ab)
   const emojiKod = (e) =>
     [...(e || "")].map((c) => c.codePointAt(0).toString(16)).filter((c) => c !== "fe0f").join("_");
 
-  const api = { DURUMLAR, TARZLAR, VARSAYILAN_TARZLAR, HASSASIYET, SIKLIK_MS, GIF_SORGULARI, GIF_SAGLAYICI, decide, choose, sanitizePack, emojiKod };
+  const api = { DURUMLAR, TARZLAR, VARSAYILAN_TARZLAR, HASSASIYET, SIKLIK_MS, GIF_SORGULARI, GIF_SAGLAYICI, decide, choose, sanitizePack, emojiKod, createCircleTracker, createScrollTracker };
   if (typeof module !== "undefined") module.exports = api;
   root.RD = api;
 })(typeof self !== "undefined" ? self : globalThis);

@@ -51,10 +51,12 @@ t("tarz boş kalırsa GIF olmayan içeriğe düşer", () => {
   const r = choose(items, { durum: "yari_yol", tarzlar: ["benim"] });
   assert(r && r.tarz !== "gif");
 });
-t("👎 ağırlığı ~%3'e düşer", () => {
+t("👎 ağırlığı ~%9'a düşer", () => {
   let a = 0;
-  for (let i = 0; i < 2000; i++) if (choose(items, { durum: "yari_yol", tarzlar: ["meme"], ratings: { a: -1 } }).id === "a") a++;
-  assert(a < 200, "👎 içerik çok sık seçildi: " + a);
+  // rastgelelik yerine eşit aralıklı rnd: sonuç kesin ağırlık oranıdır (0.1 / 1.1 ≈ %9)
+  const N = 1000;
+  for (let i = 0; i < N; i++) if (choose(items, { durum: "yari_yol", tarzlar: ["meme"], ratings: { a: -1 }, rnd: () => (i + 0.5) / N }).id === "a") a++;
+  assert(a >= 80 && a <= 100, "👎 ağırlığı beklenmedik: " + a);
 });
 t("durum yoksa null", () => assert.strictEqual(choose(items, { durum: "panik_odak_kaybi", tarzlar: ["meme"] }), null));
 
@@ -95,6 +97,68 @@ t("emoji kodu", () => {
   assert.strictEqual(emojiKod("😵‍💫"), "1f635_200d_1f4ab");
   assert.strictEqual(emojiKod("☕️"), "2615");
 });
+
+/* --- algılayıcılar: daire --- */
+const { createCircleTracker, createScrollTracker } = RD;
+// Elips/daire yolu üret: derece cinsinden yay, adım başına ms
+function yol({ deg = 360, r = 60, ry = r, step = 12, ms = 16, cx = 400, cy = 300, ters = false }) {
+  const pts = [];
+  for (let a = 0, t = 0; a <= deg; a += step, t += ms) {
+    const rad = ((ters ? -a : a) * Math.PI) / 180;
+    pts.push([cx + r * Math.cos(rad), cy + ry * Math.sin(rad), t]);
+  }
+  return pts;
+}
+const daireSay = (pts) => { const f = createCircleTracker(); return pts.filter(([x, y, t]) => f(x, y, t)).length; };
+t("daire: tam tur algılanır", () => assert.strictEqual(daireSay(yol({})), 1));
+t("daire: ters yön de algılanır", () => assert.strictEqual(daireSay(yol({ ters: true })), 1));
+t("daire: hızlı çizilen küçük daire", () => assert.strictEqual(daireSay(yol({ r: 25, step: 30, ms: 8 })), 1));
+t("daire: yavaş çizilen büyük elips", () => assert.strictEqual(daireSay(yol({ r: 160, ry: 70, step: 4, ms: 30 })), 1));
+t("daire: kapanmayan %90'lık tur yeter", () => assert.strictEqual(daireSay(yol({ deg: 330 })), 1));
+t("daire: iki tur = iki daire", () => assert.strictEqual(daireSay(yol({ deg: 720 })), 2));
+t("daire: uzaktan gelip (keskin girişle) çizilen 2 tur = 2 daire", () => {
+  // gerçek tarayıcıdaki gibi: tam sayı koordinatlar, ara noktalar, ekranın öbür ucundan giriş
+  for (const [sx, sy] of [[1100, 600], [600, 400], [100, 100], [570, 380]]) {
+    let px = sx, py = sy; const pts = [];
+    for (let tur = 0; tur < 2; tur++) for (let a = 0; a <= 360; a += 15) {
+      const x = 500 + 70 * Math.cos((a * Math.PI) / 180), y = 380 + 70 * Math.sin((a * Math.PI) / 180);
+      for (let s = 1; s <= 2; s++) pts.push([Math.round(px + ((x - px) * s) / 2), Math.round(py + ((y - py) * s) / 2), pts.length * 8]);
+      px = x; py = y;
+    }
+    assert.strictEqual(daireSay(pts), 2, `başlangıç ${sx},${sy}`);
+  }
+});
+t("daire: yarım tur yetmez", () => assert.strictEqual(daireSay(yol({ deg: 180 })), 0));
+t("daire: düz çizgi ve zikzak daire değil", () => {
+  const duz = Array.from({ length: 60 }, (_, i) => [100 + i * 10, 200, i * 16]);
+  const zik = Array.from({ length: 80 }, (_, i) => [100 + i * 8, 200 + (i % 2 ? 30 : -30), i * 16]);
+  const salla = Array.from({ length: 80 }, (_, i) => [300 + (i % 2 ? 40 : -40), 200, i * 16]);
+  assert.strictEqual(daireSay(duz) + daireSay(zik) + daireSay(salla), 0);
+});
+t("daire: ortada 1 sn duraklama jesti böler", () => {
+  const p = yol({ deg: 200 }), q = yol({ deg: 200, cx: 400 }).map(([x, y, tt]) => [x, y, tt + 2000]);
+  assert.strictEqual(daireSay(p.concat(q)), 0);
+});
+
+/* --- algılayıcılar: hızlı kaydırma --- */
+const kaydir = (seq) => { const f = createScrollTracker(); return seq.filter(([y, tt]) => f(y, tt)).length; };
+t("kaydırma: 1 sn'de hızla aşağı -> hızlı", () => assert(kaydir(Array.from({ length: 20 }, (_, i) => [i * 80, i * 40])) >= 1));
+t("kaydırma: aşağı-yukarı savurma (net ~0) -> hızlı", () => {
+  const seq = []; let y = 0, tt = 0;
+  for (let k = 0; k < 6; k++) for (let i = 0; i < 4; i++) { y += k % 2 ? -100 : 100; tt += 40; seq.push([y, tt]); }
+  assert(kaydir(seq) >= 1);
+});
+t("kaydırma: kullanıcı başlatmadıysa (sayfanın kendi kaydırması) sayılmaz", () => {
+  const f = createScrollTracker();
+  const hizli = Array.from({ length: 20 }, (_, i) => [i * 80, i * 40]);
+  assert.strictEqual(hizli.filter(([y, tt]) => f(y, tt, false)).length, 0);
+  // sonra kullanıcı kaydırınca, önceki atlamalar yola eklenmez: yalnız gerçek hareket sayılır
+  assert.strictEqual(f(1600, 900, true), false);
+});
+t("kaydırma: normal okuma hızlı sayılmaz", () => assert.strictEqual(kaydir(Array.from({ length: 30 }, (_, i) => [i * 120, i * 1500])), 0));
+t("kaydırma: sürekli ama sakin (300 px/sn) hızlı sayılmaz", () => assert.strictEqual(kaydir(Array.from({ length: 100 }, (_, i) => [i * 15, i * 50])), 0));
+t("karar: arka arkaya 2 daire tek başına 'anlamadım'", () => assert.strictEqual(k({ mouse_circles_30s: 2 }), "beyin_yandi_anlamadi"));
+t("karar: 20 sn takılma + 1 daire 'anlamadım'", () => assert.strictEqual(k({ same_spot_seconds: 20, mouse_circles_30s: 1 }), "beyin_yandi_anlamadi"));
 
 /* --- havuz bütünlüğü --- */
 t("havuz: her durum × tarz en az 3 içerik, emoji dosyası var, id'ler eşsiz", () => {

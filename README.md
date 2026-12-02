@@ -77,16 +77,16 @@ docs/        GitHub Pages tanıtım sayfası + demo makale (core.js'nin kopyası
 ## Testler
 
 ```bash
-npm test          # 28 birim testi (karar, seçim, GIF ayrıştırıcıları, paket güvenliği, havuz bütünlüğü)
+npm test          # 45 birim testi (karar, seçim, daire/kaydırma algılayıcıları, GIF ayrıştırıcıları, paket güvenliği, havuz bütünlüğü)
 npm i && npx playwright install chromium
-npm run e2e       # gerçek Chromium'da uçtan uca (aşağıda)
+npm run e2e       # gerçek Chromium'da uçtan uca, görünmez modda (pencereyi görmek için SHOW=1)
 ```
 
 Uçtan uca test eklentiyi gerçek Chromium'a yükler ve şunları dener:
 - Kurulumda karşılama sayfasının açılması ve tarz seçimi
 - Animasyonlu kart, Esc ile kapatma, 👎
 - GIF yolu (ağsız, önbellekle)
-- Otomatik tetiklemeler: hızlı kaydırma → dağıldın, 50 sn hareketsizlik → sıkıldın, yarıladın → bitirdin
+- Otomatik tetiklemeler: hızlı kaydırma → dağıldın, gerçek fareyle 2 daire → takıldın, 50 sn hareketsizlik → sıkıldın, yarıladın → bitirdin
 - 🔕 ile site susturma, popup skorları
 - Stüdyoda kart ekleme ve paket içe aktarma
 - Tanıtım sayfasındaki canlı karar fişi

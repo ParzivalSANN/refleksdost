@@ -67,8 +67,19 @@ function render(st) {
         <div class="track"><b style="width:${p}%"></b><span class="esik" style="left:${esik * 100}%"></span></div>
         <span class="pct">${p}%</span></div>`);
   }
+  // Karar verildi ama kart çıkmadıysa nedenini ve çözümünü söyle
+  const ENGEL = {
+    bekleme: (e) => `ama sıklık beklemesi var: <b>${e.sn} sn</b> (Sık'a alarak kısalt)`,
+    kart_acik: () => "kart zaten açık",
+    kisa_sayfa: () => "ama bu sayfa kısa (3000 karakterden az metin)",
+    yaziyor: () => "ama bir kutuya yazı yazıyorsun",
+    susturuldu: (e) => `ama <b>${e.host}</b> susturulmuş (Stüdyo → İstatistik'ten aç)`,
+    ara: () => "ama ara verildi (yukarıdan devam et)",
+    kapali: () => "ama otomatik algılama kapalı (sağ üstteki anahtar)"
+  };
+  const e = st.engel;
   $("verdict").innerHTML = st.karar
-    ? `Karar: <b>${DURUMLAR[st.karar].ad}</b> → havuzdan içerik seçildi`
+    ? `Karar: <b>${DURUMLAR[st.karar].ad}</b> → ${e && ENGEL[e.engel] ? ENGEL[e.engel](e) : "kart gösterildi"}`
     : `Karar: <b>sus</b> · hiçbir skor %${Math.round(esik * 100)} eşiğini geçmedi`;
 }
 const refresh = () => chrome.runtime.sendMessage({ type: "get_status" }, (st) => { void chrome.runtime.lastError; render(st); });
